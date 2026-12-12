@@ -593,6 +593,12 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .dx-grid .field input{padding:10px;font-size:16px}
 .dx-priv{margin:0;font-size:12.5px;color:var(--muted)}
 .dxb{display:grid;gap:6px;margin:10px 0 4px}
+.dx-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dx-cta > div{flex:1 1 200px;display:grid;gap:3px}
+.dx-cta span{font-size:13.5px;color:var(--muted)}
+.dx-cta .btn{width:auto;flex:none;padding:11px 18px}
+.dx-chg{margin:10px 0 0;font-size:14px}
+.dx-chg b.up{color:var(--green)} .dx-chg b.dn{color:var(--red)}
 .dxb-row{display:grid;grid-template-columns:44px 1fr 1fr 64px;gap:6px;align-items:center;font-size:12.5px}
 .dxb-row .bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;display:flex}
 .dxb-row .bar.l{justify-content:flex-end}
@@ -1748,7 +1754,7 @@ function dexaQ(){
 async function dxRead(file){
   if(!file)return;
   if(file.size>25e6){DXS={busy:false,err:1,msg:'That file is over 25 MB. Try a photo of just the summary page.'};return renderPlan();}
-  DXS={busy:true,msg:'Opening the report…'};renderPlan();
+  DXS={busy:true,msg:'Opening the report…'};renderPlan();if(!S.quiz){const el=$('#dxEntry');if(el)el.scrollIntoView({block:'nearest'});}
   try{
     const texts=await dxText(file);
     const cand=texts.map(parseDexa).map(r=>[r,DX_F.filter(([k])=>r[k]!=null).length+(r.bf!=null?3:0)]).sort((a,b)=>b[1]-a[1]);
@@ -1834,6 +1840,22 @@ const fmtRest=s=>s>=120?(s/60).toString().replace(/\.0$/,'')+' min':s+' s';
 function wDisp(kg){return A.units==='imp'?Math.round(kg/0.453592)+' lb':Math.round(kg)+' kg';}
 
 const dxW=(kg,dec)=>A.units==='met'?`${kg.toFixed(1)} kg`:`${dec?(kg/0.453592).toFixed(1):Math.round(kg/0.453592)} lb`;
+function dexaEntry(P){
+  if(S.dxEdit)return `<div class="panel" id="dxEntry" style="display:grid;gap:12px"><h3 style="margin:0">${S.dxPrev?'Add a newer DEXA scan':'Add your DEXA scan'}</h3>
+    <p class="dx-note" style="margin:0">${S.dxPrev?`Your last scan${S.dxPrev.date?` (${esc(S.dxPrev.date)})`:''} is kept so you can see what changed. Scan the new report, or type over the numbers below.`:'Your plan is rebuilt around your measured body fat, lean mass and left/right balance.'}</p>
+    ${dexaQ()}
+    <div class="row"><button class="btn" data-dxsave="1" ${DXS.busy?'disabled':''}>Update my plan</button><button class="btn ghost" data-dxcancel="1" style="flex:none;width:auto;padding-inline:18px">Cancel</button></div></div>`;
+  if(P.DX)return dexaPanel(P);
+  return `<div class="panel dx-cta" id="dxEntry"><div><b>Have a DEXA scan?</b><span>Add it any time. Your plan switches from estimates to your measured body fat, lean mass and left/right balance.</span></div><button class="btn" data-dxopen="1">Add scan</button></div>`;
+}
+function dexaChange(){
+  const H=A.dexaHist||[],prev=H[H.length-1],cur=A.dexa;if(!prev||!cur||!(+prev.bf))return '';
+  const k=(D,f)=>dxKg(D[f],D.u||'lb'),d=[];
+  const bf=+cur.bf-(+prev.bf);d.push(`body fat <b class="${bf<=0?'up':'dn'}">${bf>0?'+':bf<0?'−':''}${Math.abs(bf).toFixed(1)} pts</b>`);
+  const l0=k(prev,'lean'),l1=k(cur,'lean');if(l0!=null&&l1!=null){const v=l1-l0;d.push(`lean mass <b class="${v>=0?'up':'dn'}">${v>=0?'+':'−'}${dxW(Math.abs(v),1)}</b>`);}
+  const f0=k(prev,'fat'),f1=k(cur,'fat');if(f0!=null&&f1!=null){const v=f1-f0;d.push(`fat mass <b class="${v<=0?'up':'dn'}">${v>=0?'+':'−'}${dxW(Math.abs(v),1)}</b>`);}
+  return `<p class="dx-chg">Since your last scan${prev.date?` (${esc(prev.date)})`:''}: ${d.join(', ')}.</p>`;
+}
 function dexaPanel(P){
   const X=P.DX,ins=[];
   const gets=list=>list.length?`${list.map(g=>GROUPS[g].n).join(' and ')} ${list.length>1?'get':'gets'} extra sets.`:'';
@@ -1852,7 +1874,9 @@ function dexaPanel(P){
     <div class="kv"><div><small>Body fat</small><b>${X.bf.toFixed(1)}%</b></div><div><small>Lean ${A.units==='met'?'kg':'lb'}</small><b>${dxW(X.lean!=null?X.lean:X.ffm).replace(/ (lb|kg)/,'')}</b></div><div><small>FFMI</small><b>${X.nffmi!=null?X.nffmi.toFixed(1):'—'}</b></div></div>
     <div style="font-weight:700">${X.bfCat} <span style="color:var(--muted);font-weight:500">for ${X.m==='f'?'women':'men'}${X.date?` · scanned ${esc(X.date)}`:''}</span></div>
     ${X.arms||X.legs?`<div class="dxb"><div class="dxb-head"><span></span><span>Left</span><span>Right</span><span></span></div>${bars('Arms',X.arms,X.armGap>6?X.armWeak:null)}${bars('Legs',X.legs,X.legGap>5?X.legWeak:null)}</div>`:''}
-    <ul class="insights">${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    ${dexaChange()}
+    <ul class="insights">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <button class="btn ghost" data-dxopen="1" style="margin-top:14px">Add a newer scan</button></div>`;
 }
 function renderResult(){
   const P=PLAN;const d=P.days_[S.day]||P.days_[0];
@@ -1916,7 +1940,7 @@ function renderResult(){
       ${(P.strongM.size||P.attrs.size)?`<div class="eyebrow">Your strengths</div><div class="focus">${[...P.attrs].map(x=>`<span class="tag plan">${{a_str:'Raw strength',a_end:'Endurance',a_mob:'Flexibility',a_pow:'Explosiveness',a_grip:'Grip'}[x]}</span>`).join('')}${[...P.strongM].filter(g=>!(g==='forearms'&&P.attrs.has('a_grip')&&!(A.strong||[]).includes('forearms'))).map(g=>`<span class="tag plan">${GROUPS[g].n}</span>`).join('')}</div>`:''}
       ${P.prioEff.length?`<div class="eyebrow">Bringing up</div><div class="focus">${P.prioEff.map(g=>`<span class="tag cmp">${GROUPS[g].n}</span>`).join('')}</div>`:''}
       <ul class="insights">${P.strAdj.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
-    ${P.DX?dexaPanel(P):''}
+    ${dexaEntry(P)}
     <div class="panel"><h3>Your build</h3>
       <div class="kv"><div><small>Calories</small><b>${P.kcal.toLocaleString()}</b></div><div><small>Protein</small><b>${P.protein} g</b></div>${P.DX?`<div><small>Body fat</small><b>${P.DX.bf.toFixed(1)}%</b></div>`:`<div><small>BMI</small><b>${P.bmi.toFixed(1)}</b></div>`}</div>
       <div style="font-weight:700">${BT_N[P.bt.dom]} <span style="color:var(--muted);font-weight:500">(${BT_SUB[P.bt.dom]})</span></div>
@@ -2833,6 +2857,19 @@ document.addEventListener('click',ev=>{
   }
   if(t.dataset.unswap){const x=A.swaps.splice(+t.dataset.unswap,1)[0];save();rebuild();renderPlan();toast(`${x.from} is back in the mix`);return;}
 
+  if(t.dataset.dxu){const D=A.dexa=A.dexa||{};const from=D.u||(A.units==='met'?'kg':'lb'),to=t.dataset.dxu;if(from!==to){DX_F.forEach(([k,,ty])=>{if(ty==='m'&&D[k]!==''&&D[k]!=null&&!isNaN(+D[k]))D[k]=Math.round((to==='kg'?D[k]*0.453592:D[k]/0.453592)*10)/10;});}D.u=to;save();renderPlan();return;}
+  if(t.dataset.dxman){DXS={manual:true};A.dexa=A.dexa||{u:A.units==='met'?'kg':'lb',bf:'',src:'manual'};save();renderPlan();const f=$('#dx_bf');if(f)f.focus();return;}
+  if(t.dataset.dxclear){delete A.dexa;DXS={busy:false,msg:null,found:null};save();renderPlan();return;}
+  // adding or replacing a scan after the questionnaire
+  if(t.dataset.dxopen){S.dxPrev=A.dexa?JSON.parse(JSON.stringify(A.dexa)):null;DXS={busy:false,msg:null,found:null};S.dxEdit=true;save();renderPlan();const el=$('#dxEntry');if(el)el.scrollIntoView({block:'start'});return;}
+  if(t.dataset.dxcancel){A.dexa=S.dxPrev||undefined;if(!A.dexa)delete A.dexa;S.dxEdit=false;S.dxPrev=null;DXS={};save();renderPlan();return;}
+  if(t.dataset.dxsave){
+    const D=A.dexa;
+    if(D&&!(+D.bf>2&&+D.bf<75)){DXS=Object.assign({},DXS,{err:1,msg:'Add your total body fat % to use this scan, or remove it.'});renderPlan();return;}
+    if(S.dxPrev&&+S.dxPrev.bf&&D&&JSON.stringify(D)!==JSON.stringify(S.dxPrev))A.dexaHist=(A.dexaHist||[]).concat([S.dxPrev]).slice(-6);
+    S.dxEdit=false;S.dxPrev=null;DXS={};save();rebuild();renderPlan();window.scrollTo(0,0);
+    toast(D?'Plan updated with your DEXA scan':'Scan removed. Plan uses your answers again');return;
+  }
   if(S.quiz){
     const VQ=visQ();const q=VQ[S.step];
     if(t.id==='backQ'){if(S.step===0){S.quiz=false;}else S.step--;renderPlan();return;}
@@ -2850,9 +2887,6 @@ document.addEventListener('click',ev=>{
       save();renderPlan();return;
     }
     if(t.dataset.ago){A.liftsAgo=+t.dataset.ago;save();renderPlan();return;}
-    if(t.dataset.dxu){const D=A.dexa=A.dexa||{};const from=D.u||(A.units==='met'?'kg':'lb'),to=t.dataset.dxu;if(from!==to){DX_F.forEach(([k,,ty])=>{if(ty==='m'&&D[k]!==''&&D[k]!=null&&!isNaN(+D[k]))D[k]=Math.round((to==='kg'?D[k]*0.453592:D[k]/0.453592)*10)/10;});}D.u=to;save();renderPlan();return;}
-    if(t.dataset.dxman){DXS={manual:true};A.dexa=A.dexa||{u:A.units==='met'?'kg':'lb',bf:'',src:'manual'};save();renderPlan();const f=$('#dx_bf');if(f)f.focus();return;}
-    if(t.dataset.dxclear){delete A.dexa;DXS={busy:false,msg:null,found:null};save();renderPlan();return;}
     if(t.dataset.sex){A.sex=t.dataset.sex;if(t.dataset.sex!=='x')A.fig=t.dataset.sex;if(t.dataset.sex!=='f'){delete A.cycle;delete A.preg;}save();renderPlan();return;}
     if(t.dataset.figset){A.fig=t.dataset.figset;if(A.phys&&!phyDef(A.phys))delete A.phys;else if(A.phys&&!phyList()[A.phys])delete A.phys;save();renderPlan();return;}
     if(t.dataset.v){
@@ -2911,6 +2945,7 @@ document.addEventListener('input',ev=>{
     if(t.dataset.fbr!=null){S.review.rows[+t.dataset.fbr].r=t.value.trim();return;}
     if(t.dataset.fbcn!=null){const i=+t.dataset.fbcn,r=S.review.rows[i];r.c=t.value;const ro=$('#fbcr-'+i);if(ro)ro.innerHTML=readRow(t.value,r);const b=t.closest('.fb-row').querySelector('.fb-cbtn');if(b)b.classList.toggle('has',!!t.value.trim());return;}
   }
+  if(t.dataset.dx){const D=A.dexa=A.dexa||{u:A.units==='met'?'kg':'lb'};D[t.dataset.dx]=t.dataset.dx==='date'?t.value.slice(0,20):t.value;const nb=$('#nextQ');if(nb)nb.textContent=+D.bf?'Next':'Skip';save();return;}
   if(!S.quiz)return;
   if(t.id==='hrs'){A.hours=+t.value;$('#hrsN').textContent=fmtH(A.hours);$('#hrsHint').innerHTML=`About <b>${Math.round(A.hours*60/A.days)} min</b> per session across ${A.days} days`;save();return;}
   const map={ft:'ft',inch:'inch',cm:'cm',age:'age',goalW:'goalW'};
@@ -2918,7 +2953,6 @@ document.addEventListener('input',ev=>{
   if(t.id==='wt'){if(A.units==='imp')A.lb=t.value;else A.kg=t.value;}
   if(t.dataset.lift){A.lifts=A.lifts||{};A.lifts[t.dataset.lift]=t.value;const nb=$('#nextQ');if(nb)nb.textContent=hasLifts()?'Next':'Skip';}
   if(t.dataset.note){A[t.dataset.note]=t.value;const ro=$('#readOut');if(ro)ro.innerHTML=readText();}
-  if(t.dataset.dx){const D=A.dexa=A.dexa||{u:A.units==='met'?'kg':'lb'};D[t.dataset.dx]=t.dataset.dx==='date'?t.value.slice(0,20):t.value;const nb=$('#nextQ');if(nb)nb.textContent=+D.bf?'Next':'Skip';}
   save();const nb=$('#nextQ');if(nb)nb.disabled=!canNext(visQ()[S.step]);
 });
 
