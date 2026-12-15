@@ -3155,7 +3155,8 @@ function tplItems(T,type,mins,taken){
 }
 // phase patterns for programs: [name, weeks, main-lift reps, isolation reps, main-lift sets]
 const PHP={
-  pyramid:['Pyramid','Light and high-rep, down to heavy and low-rep, then back up',[['Light',2,'15–20','15–20',3],['Moderate',2,'10–12','12–15',3],['Heavy',2,'6–8','10–12',4],['Peak',1,'3–5','8–10',4],['Heavy',2,'6–8','10–12',4],['Moderate',2,'10–12','12–15',3],['Light',1,'15–20','15–20',3]]],
+  wpyr:['Weekly pyramid','A new step every week: light and high-rep, building to heavy and low-rep, then back down',[['Light',1,'15–20','15–20',3],['Moderate',1,'10–12','12–15',3],['Heavy',1,'6–8','10–12',4],['Peak',1,'3–5','8–10',4],['Heavy',1,'6–8','10–12',4],['Moderate',1,'10–12','12–15',3],['Light',1,'15–20','15–20',3]]],
+  pyramid:['Pyramid','Light and high-rep, down to heavy and low-rep, then back up, two weeks per step',[['Light',2,'15–20','15–20',3],['Moderate',2,'10–12','12–15',3],['Heavy',2,'6–8','10–12',4],['Peak',1,'3–5','8–10',4],['Heavy',2,'6–8','10–12',4],['Moderate',2,'10–12','12–15',3],['Light',1,'15–20','15–20',3]]],
   linear:['Linear','Build muscle, then strength, then peak',[['Hypertrophy',4,'8–12','12–15',3],['Strength',4,'4–6','8–10',4],['Peak',2,'2–4','8–10',4]]],
   reverse:['Reverse linear','Heavy first, then lighter and higher reps. Good while cutting',[['Strength',4,'4–6','8–10',4],['Hypertrophy',4,'8–12','12–15',3],['Endurance',3,'15–20','15–20',3]]],
   wave:['Weekly wave','Heavy, medium and light weeks in rotation',[['Heavy',1,'4–6','8–10',4],['Medium',1,'8–10','10–12',3],['Light',1,'12–15','15–20',3],['Heavy',1,'4–6','8–10',4],['Medium',1,'8–10','10–12',3],['Light',1,'12–15','15–20',3],['Heavy',1,'4–6','8–10',4],['Medium',1,'8–10','10–12',3],['Light',1,'12–15','15–20',3]]],
@@ -3741,7 +3742,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bdrop!=null){bMut(d=>{const x=d[S.bDay].items[+t.dataset.bdrop];if(x.tech==='drop')delete x.tech;else x.tech='drop';});return;}
   if(t.dataset.bpat){S.bPat=S.bPat===t.dataset.bpat?null:t.dataset.bpat;bRender();return;}
   if(t.dataset.bpatx){S.bPat=null;bRender();return;}
-  if(t.dataset.bpatgo){const k=S.bPat;bMutB(b=>{applyPattern(b,k,S.bPh);if(b.deload&&PHP[k][2].some(x=>x[1]===1&&k==='wave'))b.deload=0;S.bPh=0;S.bDay=0;S.bPat=null;});toast(PHP[k][0]+' pattern applied: '+curBuild().phases.length+' phases, '+totalWeeks(curBuild())+' weeks');return;}
+  if(t.dataset.bpatgo){const k=S.bPat;bMutB(b=>{applyPattern(b,k,S.bPh);if(b.deload&&(k==='wave'||k==='wpyr'))b.deload=0;S.bPh=0;S.bDay=0;S.bPat=null;});toast(PHP[k][0]+' pattern applied: '+curBuild().phases.length+' phases, '+totalWeeks(curBuild())+' weeks');return;}
   if(t.dataset.btpl){tplDefaults();const T=TPL.find(x=>x[0]===t.dataset.btpl);let mins=0;bMut(d=>{if(!d.length)d.push({id:uid('d'),name:T[1],items:[]});const day=d[S.bDay]||d[0];if(/^Day \d+$/.test(day.name)||!day.name||day.name==='Workout')day.name=T[1];const b=curBuild();if(b.kind==='day'&&/^Workout \d+$/.test(b.name))b.name=T[1];day.items=day.items.concat(tplItems(T,A.tplType,A.tplMins,day.items.map(x=>x.n)));mins=dayMins(daysToBlocks(day,x=>x));});toast(`${T[1]} · ${TTYPE.find(x=>x[0]===A.tplType)[1].toLowerCase()} · about ${mins} min. Adjust anything you like.`);return;}
   if(t.dataset.bpick!=null){S.bPick=t.dataset.bpick==='1';if(S.bPick&&!S.bPickG)S.bPickG='biceps';bRender();return;}
   if(t.dataset.bpg){S.bPickG=t.dataset.bpg;bRender();return;}
