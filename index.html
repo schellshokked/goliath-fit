@@ -542,6 +542,9 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .cs-row .chip{flex:none}
 .cs-row .chip:disabled{color:var(--green);border-color:var(--green);min-width:38px}
 .cs-old{margin:0;font-size:13px;color:var(--muted)}
+.crec{background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.crec b{display:block;margin-bottom:4px}
+.crec ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .coach-in{display:flex;gap:8px;align-items:flex-end}
 .coach-in textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:120px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:500 16px/1.35 var(--f-body)}
 .coach-in .btn{width:auto;flex:none;padding:11px 16px;border-radius:14px}
@@ -2715,12 +2718,39 @@ function coachCtx(m){
   const C=customCtx(),eq=new Set(m.eq||C.equip);(m.drop||[]).forEach(x=>eq.delete(x));if(!m.eq)eq.add('bw');
   return {equip:eq,inj:new Set([...C.inj,...m.inj]),maxLvl:m.lvl||C.maxLvl,avoid:C.avoid};
 }
-function coachPick(goals,m,skip){
+// ---- overtraining guard: what the person already does, and how much more they can recover from ----
+// Weekly hard sets per muscle (direct, plus half of what compound lifts give it), a per-session cap per muscle,
+// session length, back-to-back days on the same muscle, and how recent workouts felt.
+function coachLoad(where){
+  const b=where==='ed'?curBuild():null,days=b?custDays():[],di=S.bDay||0,L={week:null,day:{},adj:{},dayItems:[],notes:[]};
+  const vOf=items=>{const v=volFromItems(items);const o={};Object.keys(GROUPS).forEach(g=>o[g]=v.d[g]+v.ind[g]*.5);return o;};
+  const itemsOf=d=>(d?d.items:[]).map(x=>({e:findEx(x.g,x.n),sets:x.sets})).filter(o=>o.e);
+  if(b){
+    L.dayItems=(days[di]||{items:[]}).items.slice();L.day=vOf(itemsOf(days[di]));
+    if(b.kind!=='day'){L.week=vOf(days.flatMap(d=>itemsOf(d)));
+      if(days.length>1){const nb=[...new Set([(di+days.length-1)%days.length,(di+1)%days.length])].filter(i=>i!==di);nb.forEach(i=>{const v=vOf(itemsOf(days[i]));for(const g in v)if(v[g]>=5)L.adj[g]=Math.max(L.adj[g]||0,v[g]);});}}
+  }
+  // weekly ceiling per muscle: lower when returning from a break or new, and a little lower with age
+  let cap=20;const why=[];
+  if(A.exp==='new'||['break','stalled','first'].includes(A.history)){cap=14;why.push(A.exp==='new'||A.history==='first'?'you are newer to lifting':'you are coming back from time off');}
+  if(+A.age>=45){cap-=2;why.push('recovery slows a little after 45');}
+  // how training has felt lately
+  const now=Date.now(),wk=HIST.filter(h=>now-h.at<7*864e5),last=HIST.slice(0,3).filter(h=>h.rating);
+  const hard=last.length>=2&&last.reduce((t,h)=>t+h.rating,0)/last.length<=2.2||(HIST[0]&&HIST[0].rating===1);
+  if(hard){cap-=3;L.notes.push('Your last workouts were rated hard, so each suggestion is a set lighter and the weekly ceiling is lower. A lighter week often brings strength back faster than pushing through.');}
+  if(wk.length>=6)L.notes.push(`You've trained ${wk.length} times in the last 7 days. Take at least one full rest day before adding more work.`);
+  L.cap=cap;L.capWhy=why;L.hard=hard;
+  L.sessCap=Math.round(Math.min(105,Math.max(45,(A.days&&A.hours?A.hours/A.days*60:60)+15)));
+  L.mins=b&&L.dayItems.length?dayMins(daysToBlocks({items:L.dayItems},x=>x)):0;
+  return L;
+}
+function coachPick(goals,m,skip,load){
   const C=coachCtx(m),used=new Set(skip),out=[];
   const per=m.mins?Math.max(3,Math.round(m.mins/9)):goals.length>1?Math.max(3,Math.ceil(7/goals.length)):6;
   for(const G of goals){
     let n=0;
     // first pass: only moves a coach would choose for this goal; second pass fills gaps if limits removed too many
+    if(load&&load.full)break;
     for(const pass of [0,1])for(const [g,rx,kind] of G.p){
       if(n>=per||(pass===1&&n>=3))break;
       const L=(EX[g]||[]).filter(e=>fits(e,C)&&!used.has(e.name));if(!L.length)continue;
@@ -2728,14 +2758,30 @@ function coachPick(goals,m,skip){
       let e=L.find(e=>rx&&rx.test(e.name))||L.find(e=>same.some(r=>r.test(e.name)));
       if(!e&&pass===1)e=L.sort((a,b)=>((kind==='c'?(a.c?0:3):(a.c?1:0))+a.lvl*.4+a.i*.05)-((kind==='c'?(b.c?0:3):(b.c?1:0))+b.lvl*.4+b.i*.05))[0];
       if(!e)continue;
-      used.add(e.name);n++;
+      // two versions of the same big lift in one list is redundant (e.g. barbell and dumbbell Romanian deadlifts)
+      const tail=x=>x.split(' ').slice(-2).join(' ');
+      if(e.c&&out.some(x=>findEx(x.g,x.n)&&findEx(x.g,x.n).c&&tail(x.n)===tail(e.name))){used.add(e.name);continue;}
       const D=CDOSE[G.dose],d=e.c?D.c:D.i;
-      out.push({n:e.name,g:e.g,sets:d[0],reps:isTimed(e.name)?TIMED[e.name]+' s':d[1],rest:d[2],why:G.t});
+      let sets=d[0]-(load&&load.hard?1:0);
+      if(load){
+        // how many sets this muscle can still take this week and in this session
+        const wkRoom=load.week?Math.floor(load.cap-(load.week[e.g]||0)):99,dayRoom=Math.floor(10-(load.day[e.g]||0));
+        const room=Math.min(wkRoom,dayRoom);
+        if(room<2){(load.cut=load.cut||{})[e.g]=wkRoom<dayRoom?'week':'day';used.add(e.name);continue;}
+        if(sets>room){(load.trim=load.trim||{})[e.g]=wkRoom<dayRoom?'week':'day';sets=room;}
+        // stop before the session runs long
+        const probe=load.dayItems.concat(out.map(x=>({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest})),[{n:e.name,g:e.g,sets,reps:d[1],rest:d[2]}]);
+        if(load.dayItems.length+out.length>=2&&dayMins(daysToBlocks({items:probe},x=>x))>load.sessCap){load.full=true;break;}
+        if(load.week)load.week[e.g]=(load.week[e.g]||0)+sets;load.day[e.g]=(load.day[e.g]||0)+sets;
+        if(e.c)for(const [g2,w] of Object.entries(SEC[e.g]||{})){if(load.week)load.week[g2]=(load.week[g2]||0)+sets*w*.5;load.day[g2]=(load.day[g2]||0)+sets*w*.5;}
+      }
+      used.add(e.name);n++;
+      out.push({n:e.name,g:e.g,sets,reps:isTimed(e.name)?TIMED[e.name]+' s':d[1],rest:d[2],why:G.t,adj:load&&load.adj[e.g]?Math.round(load.adj[e.g]):0});
     }
   }
   return out;
 }
-function coachReply(txt){
+function coachReply(txt,where){
   const st=S.coach=S.coach||{msgs:[],mods:null,goals:[],shown:[]};
   const more=/^(more|other|different|another|else|alternatives?|swap|change( them)?)\b|\b(more (ideas|options|exercises)|different ones|something else)\b/i.test(txt.trim());
   let goals=CG.filter(G=>G.rx.test(txt));
@@ -2745,7 +2791,9 @@ function coachReply(txt){
   if(!goals.length&&st.goals.length&&(more||mods.eq||mods.inj.length||mods.mins||mods.drop||mods.lvl))goals=st.goals;   // a follow-up that only changes limits
   if(!goals.length)return {html:`I can build around goals like these. Tell me what you want in your own words, and mention any limits like "home gym" or "knee pain".`,chips:CEX};
   const skip=more?st.shown:[];
-  const sug=coachPick(goals,mods,skip);
+  const load=coachLoad(where);
+  const sug=coachPick(goals,mods,skip,load);
+  const rec=coachRecovery(load,sug,where);
   st.goals=goals;st.mods=mods;st.shown=[...new Set([...(more?st.shown:[]),...sug.map(x=>x.n)])];
   const lim=[];
   if(mods.eq)lim.push(mods.eq.length===1&&mods.eq[0]==='bw'?'bodyweight only':mods.eq.map(x=>EQ[x].toLowerCase()).join(', '));
@@ -2756,10 +2804,24 @@ function coachReply(txt){
   const head=more?`Here are some different options for ${goals.map(G=>G.t.toLowerCase()).join(' and ')}.`:`Got it: <b>${goals.map(G=>G.t.toLowerCase()).join('</b> and <b>')}</b>${lim.length?` (${lim.join(', ')})`:''}.`;
   const body=more?'':goals.map(G=>G.why).join(' ')+` Dose: ${[...new Set(goals.map(G=>CDOSE[G.dose].n))].join('; ')}.`;
   const warn=goals.some(G=>G.k==='deadlift')&&coachCtx(mods).inj.has('lb')?' Your lower back is flagged, so the heaviest hinges are left out. Build up with what is here first.':'';
-  if(!sug.length)return {html:`${head} Nothing in the library fits those limits for this goal. Try loosening the equipment limit.`};
-  return {html:`${head} ${body}${warn}`,sug};
+  if(!sug.length)return {html:`${head} ${load.cut||load.full?'This workout is already full for those muscles, so adding more would cut into recovery.':'Nothing in the library fits those limits for this goal. Try loosening the equipment limit.'}`,rec};
+  return {html:`${head} ${body}${warn}`,sug,rec};
 }
 
+function coachRecovery(L,sug,where){
+  const lines=L.notes.slice(),nm=g=>GROUPS[g].n.toLowerCase();
+  const cutW=Object.keys(L.cut||{}).filter(g=>L.cut[g]==='week'),cutD=Object.keys(L.cut||{}).filter(g=>L.cut[g]==='day');
+  const trW=Object.keys(L.trim||{}).filter(g=>L.trim[g]==='week'&&!cutW.includes(g)),trD=Object.keys(L.trim||{}).filter(g=>L.trim[g]==='day'&&!cutD.includes(g));
+  if(cutW.length)lines.push(`Left out extra ${cutW.map(nm).join(', ')} work: this build already gives ${cutW.length>1?'them':'it'} about ${L.cap} hard sets a week, which is about what you can recover from${L.capWhy.length?` (${L.capWhy.join(', ')})`:''}.`);
+  if(trW.length)lines.push(`Fewer sets for ${trW.map(nm).join(', ')} to stay under ${L.cap} hard sets a week.`);
+  if(cutD.length||trD.length){const g=[...cutD,...trD].map(nm).join(' and ');lines.push(`Kept ${g} to about 10 hard sets in this session. More than that in one go mostly adds fatigue, so put extra ${g} work on another day.`);}
+  if(L.full)lines.push(`Stopped at about ${L.sessCap} minutes for this session. Longer sessions tend to trade quality for fatigue; spread the rest across the week.`);
+  const adj=[...new Set(sug.filter(x=>x.adj).map(x=>x.g))];
+  if(adj.length)lines.push(`The day before or after this one also trains ${adj.map(nm).join(' and ')} hard. Leave about 48 hours between hard sessions for the same muscle, or move one of them.`);
+  if(!lines.length&&where==='ed'&&L.week)lines.push(`Every muscle stays under ${L.cap} hard sets a week with these added.`);
+  else if(!lines.length&&where==='ed')lines.push('Every muscle stays under 10 hard sets in this session with these added.');
+  return lines;
+}
 function coachHTML(where){
   const st=S.coach||{msgs:[]},open=S.coachOpen;
   const day=where==='ed'?(custDays()[S.bDay]||null):null,b=curBuild();
@@ -2768,8 +2830,9 @@ function coachHTML(where){
   const lastCo=st.msgs.map((m,i)=>m.who==='co'&&m.sug?i:-1).reduce((a,b)=>Math.max(a,b),-1);
   const msgs=st.msgs.map((m,mi)=>m.who==='me'?`<div class="cm me">${esc(m.t)}</div>`:`<div class="cm co"><div>${m.html}</div>
       ${m.chips?`<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${m.chips.map(c=>`<button class="chip sm" data-coachq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+      ${m.rec&&m.rec.length&&mi===st.msgs.length-1?`<div class="crec"><b>Recovery check</b><ul>${m.rec.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
       ${m.sug&&mi!==lastCo?`<p class="cs-old">Suggested: ${m.sug.map(x=>esc(x.n)).join(', ')}</p>`:''}
-      ${m.sug&&mi===lastCo?`<div class="csug">${m.sug.map((x,i)=>{const has=inDay.has(x.n);const op=S.coachHow===mi+'|'+i;return `<div class="cs"><div class="cs-row"><span><b>${esc(x.n)}</b><small>${GROUPS[x.g].n} · ${x.sets} × ${esc(x.reps)}${goalsTag(m,x)}</small></span>
+      ${m.sug&&mi===lastCo?`<div class="csug">${m.sug.map((x,i)=>{const has=inDay.has(x.n);const op=S.coachHow===mi+'|'+i;return `<div class="cs"><div class="cs-row"><span><b>${esc(x.n)}</b><small>${GROUPS[x.g].n} · ${x.sets} × ${esc(x.reps)}${goalsTag(m,x)}${x.adj?` · <span style="color:var(--yellow)">also trained next door</span>`:''}</small></span>
         ${moveOf(x.n)?`<button class="pk-how" data-coachhow="${mi}|${i}" aria-expanded="${op}">${op?'Hide':'How'}</button>`:''}
         ${where==='ed'?`<button class="chip sm ${has?'':'ink on'}" data-coachadd="${mi}|${i}" ${has?'disabled':''} aria-label="${has?'Added: ':'Add '}${esc(x.n)}">${has?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
       <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px">Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}</button>`:`<button class="btn" data-coachnew="${mi}" style="padding:11px">Start a workout from these</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
@@ -2782,7 +2845,7 @@ const goalsTag=(m,x)=>m.sug&&new Set(m.sug.map(s=>s.why)).size>1?` · <span styl
 function coachAsk(q){
   q=String(q||'').trim();if(!q)return;
   const st=S.coach=S.coach||{msgs:[],mods:null,goals:[],shown:[]};
-  st.msgs.push({who:'me',t:q});const r=coachReply(q);st.msgs.push(Object.assign({who:'co'},r));
+  st.msgs.push({who:'me',t:q});const r=coachReply(q,S.bId&&curBuild()?'ed':'lib');st.msgs.push(Object.assign({who:'co'},r));
   if(st.msgs.length>12)st.msgs=st.msgs.slice(-12);
   S.coachOpen=true;S.coachHow=null;bRender();
   const ms=document.querySelectorAll('#coachBox .cm.co');const last=ms[ms.length-1];if(last)last.scrollIntoView({block:'nearest'});
