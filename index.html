@@ -515,6 +515,42 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .bpick .list{margin-top:0}
 .pk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:11px 14px}
 .pk + .pk{border-top:1px solid var(--line)}
+.pkr + .pkr{border-top:1px solid var(--line)}
+.bld{grid-template-columns:minmax(0,1fr)}
+.coach-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:14px 16px;color:var(--ink)}
+.coach-cta > span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}
+.coach-cta b{font-size:16px}
+.coach-cta small{font-size:13px;color:var(--muted)}
+.coach-cta i{font-style:normal;font-size:22px;color:var(--accent)}
+.coach-ic{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.coach-ic svg{width:22px;height:22px}
+.coach{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-color:var(--accent)}
+.coach-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coach-h b{font:800 22px var(--f-display);text-transform:uppercase}
+.cms{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.cm{font-size:14.5px;line-height:1.45;border-radius:16px;padding:10px 13px;max-width:92%}
+.cm.me{justify-self:end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:5px}
+.cm.co{justify-self:start;background:var(--surface-2);border-bottom-left-radius:5px;display:grid;gap:10px;max-width:100%;width:100%}
+.csug{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cs{display:grid;gap:8px;padding:10px 12px}
+.cs + .cs{border-top:1px solid var(--line)}
+.cs-row{display:flex;align-items:center;gap:8px}
+.cs-row > span{flex:1;min-width:0}
+.cs-row b{display:block;font-size:14.5px}
+.cs-row small{display:block;font-size:12px;color:var(--muted)}
+.cs-row .pk-how{margin:0}
+.cs-row .chip{flex:none}
+.cs-row .chip:disabled{color:var(--green);border-color:var(--green);min-width:38px}
+.cs-old{margin:0;font-size:13px;color:var(--muted)}
+.coach-in{display:flex;gap:8px;align-items:flex-end}
+.coach-in textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:120px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:500 16px/1.35 var(--f-body)}
+.coach-in .btn{width:auto;flex:none;padding:11px 16px;border-radius:14px}
+.pkr-row{display:flex;align-items:center}
+.pkr-row .pk{flex:1;min-width:0}
+.pk-how{flex:none;margin-right:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-weight:650;font-size:12.5px;color:var(--accent)}
+.pk-how[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.pkr-mv{padding:0 14px 12px}
+.bit .how{justify-self:start;border:0;background:none;padding:0;font-weight:650;font-size:13px;color:var(--accent)}
 .pk b{display:block;font-size:14.5px}
 .pk small{font-size:12px;color:var(--muted)}
 .pk i{font-style:normal;font-weight:700;font-size:13px;color:var(--accent);white-space:nowrap}
@@ -2609,6 +2645,152 @@ function buildSummary(b){
 }
 const PROG_N={load:['Weights','Targets rise as you log heavier sets'],volume:['Sets','+1 set every 2 weeks in each phase (up to +2)'],both:['Both','Weights rise and sets build through each phase']};
 
+// ---------- Lift coach: turns "what are you looking to accomplish?" into exercise suggestions ----------
+// Runs entirely in the app: it reads the goal for known aims and limits, then picks from the exercise library
+// with the person's equipment and injuries already applied. Each goal lists the moves a coach would reach for first.
+const CG=[
+ {k:'arms',t:'Bigger arms',rx:/\b(arms?|biceps?|triceps?|guns|sleeves?|curl)\b/i,dose:'hyp',why:'Arms grow from direct volume: aim for 10 to 20 hard sets a week each for biceps and triceps, most sets within 1 to 2 reps of failure.',
+  p:[['triceps',/Close-Grip|Dip/,'c'],['biceps',/Incline Dumbbell Curl|Barbell Curl/],['triceps',/Overhead/],['biceps',/Hammer/],['triceps',/Pushdown/],['biceps',/Cable Curl|Preacher|Concentration/],['forearms',/Reverse Barbell Curl|Wrist Curl/]]},
+ {k:'shoulders',t:'Bigger shoulders',rx:/\b(shoulders?|delts?|boulder|capped|cannonball)\b/i,dose:'hyp',why:'Wide shoulders come mostly from the side delts, so lateral raises get the most sets, with a press for size and rear delts for balance.',
+  p:[['shoulders',/Lateral Raise/],['shoulders',/Seated Dumbbell Press|Machine Shoulder Press|Overhead Barbell/,'c'],['shoulders',/Cable Lateral/],['shoulders',/Rear Delt|Face Pull/],['traps',/Y-Raise|Shrug/]]},
+ {k:'vtaper',t:'V-taper and a wider back',rx:/\b(v[- ]?taper|wide back|wider back|lats?|wings|width)\b/i,dose:'hyp',why:'Width comes from the lats and side delts. Vertical pulls lead, with a row and lateral raises to finish the look.',
+  p:[['lats',/Pull-Up|Lat Pulldown/,'c'],['lats',/One-Arm Dumbbell Row|Single-Arm Cable Row/,'c'],['shoulders',/Lateral Raise/],['lats',/Straight-Arm|Pullover/],['upperback',/Seated Cable Row|Chest-Supported/,'c'],['shoulders',/Cable Lateral/]]},
+ {k:'chest',t:'Bigger chest',rx:/\b(chest|pecs?|pectorals?)\b/i,dose:'hyp',why:'Press at two angles, incline for the upper chest, then a fly to stretch the pecs under load.',
+  p:[['chest',/Incline Dumbbell|Incline Barbell/,'c'],['chest',/Dumbbell Bench|Barbell Bench|Machine Chest/,'c'],['chest',/Cable Fly|Pec Deck|Dumbbell Fly/],['chest',/Push-Up|Dip/,'c'],['triceps',/Pushdown/]]},
+ {k:'bench',t:'A stronger bench press',rx:/\b(bench|bench press|benching)\b/i,dose:'str',why:'Bench strength comes from pressing heavy often (3 to 6 reps), plus triceps and upper back work that stabilise the press.',
+  p:[['chest',/Barbell Bench/,'c'],['triceps',/Close-Grip/,'c'],['chest',/Incline Dumbbell|Dumbbell Bench/,'c'],['upperback',/Barbell Bent-Over|Chest-Supported|Seated Cable/,'c'],['triceps',/Skull|Overhead/],['shoulders',/Face Pull|Rear Delt/]]},
+ {k:'squat',t:'A stronger squat',rx:/\b(squat|squats|squatting)\b/i,dose:'str',why:'Squat heavy two times a week, and build the quads, glutes and trunk that hold the position.',
+  p:[['quads',/Back Squat|Front Squat|Hack|Leg Press/,'c'],['quads',/Front Squat|Goblet|Hack|Leg Press/,'c'],['glutes',/Bulgarian|Step-Up|Hip Thrust/,'c'],['hamstrings',/Romanian|Leg Curl/],['abs',/Plank|Dead Bug|Ab Wheel/],['adductors',/Adductor|Copenhagen|Sumo/]]},
+ {k:'deadlift',t:'A stronger deadlift',rx:/\b(deadlift|deadlifts|pull from the floor|dl)\b/i,dose:'str',why:'Pull heavy once or twice a week and build the hamstrings, glutes, upper back and grip that limit the lift.',
+  p:[['lowerback',/Conventional Deadlift|Romanian/,'c'],['hamstrings',/Romanian|Good Morning/,'c'],['glutes',/Hip Thrust/,'c'],['upperback',/Barbell Bent-Over|T-Bar|Chest-Supported/,'c'],['forearms',/Farmer|Dead Hang/],['lowerback',/Back Extension|Bird Dog/]]},
+ {k:'glutes',t:'Bigger, stronger glutes',rx:/\b(glutes?|booty|butt|bum|hips?)\b(?! (pain|hurt|injur))/i,dose:'hyp',why:'Glutes respond to hip thrusts for the squeeze, split squats and hinges for the stretch, and abduction for the side of the hip.',
+  p:[['glutes',/Hip Thrust/,'c'],['glutes',/Bulgarian|Step-Up/,'c'],['hamstrings',/Romanian/,'c'],['glutes',/Kickback|Glute Bridge/],['glutes',/Abduction|Lateral Walk/]]},
+ {k:'legs',t:'Bigger legs',rx:/\b(legs?|quads?|thighs?|wheels|tree trunks)\b/i,dose:'hyp',why:'Train quads and hamstrings directly, with one heavy squat pattern and machines or single-leg work for extra volume.',
+  p:[['quads',/Back Squat|Hack|Leg Press|Front Squat/,'c'],['hamstrings',/Romanian/,'c'],['quads',/Leg Press|Goblet|Walking Lunge/,'c'],['hamstrings',/Leg Curl/],['quads',/Leg Extension/],['calves',/Standing Calf|Seated Calf/]]},
+ {k:'calves',t:'Bigger calves',rx:/\b(calf|calves)\b/i,dose:'hyp',why:'Calves are stubborn: train them 3 or 4 times a week, with full stretches at the bottom and a pause there.',
+  p:[['calves',/Standing Calf|Leg Press Calf|Single-Leg/],['calves',/Seated Calf/],['calves',/Tibialis/]]},
+ {k:'back',t:'A thicker, stronger back',rx:/\b(back thickness|thick back|thicker back|upper back|back strength|stronger back|rows?)\b/i,dose:'hyp',why:'Rows build thickness; pull from more than one angle and keep the lower back strong.',
+  p:[['upperback',/Barbell Bent-Over|T-Bar|Chest-Supported/,'c'],['lats',/Lat Pulldown|Pull-Up/,'c'],['upperback',/Seated Cable|Machine Row/,'c'],['traps',/Shrug/],['upperback',/Reverse Pec Deck|Face Pull/],['lowerback',/Back Extension/]]},
+ {k:'posture',t:'Better posture',rx:/\b(posture|desk|hunch|hunched|slouch|rounded shoulders|forward head|upper[- ]cross|sitting all day|computer)\b/i,dose:'post',why:'Desk posture improves when the upper back and rear shoulders get stronger than the chest, and the trunk can hold you upright. High reps, slow and controlled.',
+  p:[['shoulders',/Face Pull|Band Pull-Apart/],['upperback',/Chest-Supported|Seated Cable|Band Row/,'c'],['shoulders',/Rear Delt|Reverse Pec/],['traps',/Y-Raise/],['lowerback',/Bird Dog|Back Extension/],['abs',/Dead Bug|Plank/]]},
+ {k:'core',t:'A stronger core and visible abs',rx:/\b(core|abs|six[- ]?pack|abdominals?|midsection|stomach)\b/i,dose:'core',why:'Core strength is resisting movement as much as making it: mix anti-extension, anti-rotation and a loaded carry. Visible abs also depend on body fat.',
+  p:[['abs',/Ab Wheel|Dead Bug|Hollow/],['obliques',/Pallof/],['abs',/Hanging Leg Raise|Cable Crunch|Reverse Crunch/],['obliques',/Side Plank|Woodchop/],['obliques',/Suitcase Carry/]]},
+ {k:'fat',t:'Losing fat',rx:/\b(lose (weight|fat)|fat loss|lean(er)? out|cut|cutting|shred|burn fat|weight loss|slim|tone|toned|belly fat)\b/i,dose:'fat',why:'Lifting keeps your muscle while you lose fat; the fat loss itself comes from a calorie deficit and daily steps. Big compound moves in pairs keep the heart rate up.',
+  p:[['quads',/Goblet|Leg Press|Walking Lunge/,'c'],['upperback',/Seated Cable|Chest-Supported|Inverted/,'c'],['chest',/Dumbbell Bench|Push-Up|Machine Chest/,'c'],['hamstrings',/Romanian/,'c'],['glutes',/Kettlebell Swing|Hip Thrust/,'c'],['forearms',/Farmer/]]},
+ {k:'athletic',t:'Athletic power and jumping',rx:/\b(athletic|athlete|jump|vertical|explosive|power|speed|sprint|dunk|sports?|basketball|football|soccer)\b/i,dose:'pow',why:'Power comes from moving moderate loads fast and from strong single-leg strength. Keep reps low and crisp, and rest fully.',
+  p:[['glutes',/Kettlebell Swing/,'c'],['quads',/Front Squat|Back Squat|Goblet/,'c'],['glutes',/Bulgarian|Step-Up/,'c'],['hamstrings',/Nordic|Single-Leg Romanian|Romanian/],['calves',/Jump Rope|Single-Leg/],['obliques',/Pallof|Woodchop/]]},
+ {k:'grip',t:'Stronger grip and forearms',rx:/\b(grip|forearms?|hands?|hold on)\b/i,dose:'hyp',why:'Grip responds to heavy holds and carries; wrist curls add size.',
+  p:[['forearms',/Farmer/],['forearms',/Dead Hang/],['forearms',/Reverse Barbell Curl|Reverse Wrist/],['forearms',/Dumbbell Wrist Curl|Cable Wrist/],['biceps',/Hammer/]]},
+ {k:'strength',t:'Getting stronger overall',rx:/\b(stronger|strength|strong|powerlift|powerlifting|1rm|max|pr)\b/i,dose:'str',why:'Strength is built on a few big lifts trained heavy (3 to 6 reps) and often, with accessories for weak points.',
+  p:[['quads',/Back Squat|Front Squat|Leg Press/,'c'],['chest',/Barbell Bench|Dumbbell Bench/,'c'],['lowerback',/Conventional Deadlift|Romanian/,'c'],['shoulders',/Overhead Barbell|Seated Dumbbell Press/,'c'],['lats',/Pull-Up|Lat Pulldown/,'c'],['upperback',/Barbell Bent-Over|Chest-Supported/,'c']]},
+ {k:'endurance',t:'Muscular endurance and conditioning',rx:/\b(endurance|conditioning|stamina|cardio|gas tank|circuit|hyrox|crossfit|marathon|run(ning)?)\b/i,dose:'end',why:'Endurance comes from higher reps with short rest; pair moves into circuits and keep transitions quick.',
+  p:[['glutes',/Kettlebell Swing/,'c'],['quads',/Goblet|Walking Lunge/,'c'],['chest',/Push-Up/,'c'],['upperback',/Inverted|Seated Cable|Band Row/,'c'],['calves',/Jump Rope/],['forearms',/Farmer/]]}
+];
+// how each kind of goal is dosed
+const CDOSE={hyp:{c:[3,'6–10',120],i:[3,'10–15',60],n:'3 sets of 6–10 on big moves and 10–15 on smaller ones'},str:{c:[4,'3–6',180],i:[3,'8–12',90],n:'heavy 3–6 rep sets on the main lifts, 8–12 on accessories'},
+  post:{c:[3,'10–12',60],i:[3,'12–15',45],n:'3 sets of 12–15, slow and controlled'},core:{c:[3,'8–12',60],i:[3,'10–15',45],n:'3 sets, quality over speed'},
+  fat:{c:[3,'8–12',60],i:[3,'12–15',45],n:'moderate weights, 8–15 reps, short rest; pair moves to keep moving'},pow:{c:[4,'3–5',150],i:[3,'6–8',90],n:'low reps moved fast, full rest between sets'},
+  end:{c:[3,'12–20',45],i:[3,'15–20',30],n:'12–20 reps with short rest, ideally as a circuit'}};
+const CEX=['Bigger arms','Better posture','Stronger deadlift','Wider back','Bigger glutes','Jump higher','Lose fat, keep muscle','Stronger core'];
+
+// read limits and preferences out of the message
+function coachMods(txt,prev){
+  const m=Object.assign({eq:null,inj:[],mins:null,lvl:null},prev||{});
+  const T=txt.toLowerCase();
+  if(/bodyweight only|no equipment|no weights/.test(T))m.eq=['bw'];
+  else if(/dumbbells? only|only dumbbells?|just dumbbells?/.test(T))m.eq=['db','bw'];
+  else if(/kettlebells? only|only kettlebells?/.test(T))m.eq=['kb','bw'];
+  else if(/bands? only|only bands?/.test(T))m.eq=['bd','bw'];
+  else if(/\b(at home|home gym|from home|no gym)\b/.test(T))m.eq=['db','kb','bd','bw'];
+  const drop=[];if(/no barbells?|without (a )?barbell/.test(T))drop.push('bb');if(/no machines?|without machines?/.test(T))drop.push('mc');if(/no cables?/.test(T))drop.push('cb');
+  if(drop.length)m.drop=[...new Set([...(m.drop||[]),...drop])];
+  const pain=/(pain|hurt|hurts|injur|bad|sore|sensitive|issue|problem|surgery|torn|tendon|friendly|limitation)/;
+  const IJ=[['kn',/knee/],['el',/elbow/],['sh',/shoulder/],['lb',/lower back|back pain|bad back|\bback (is|issues?|injur|hurt)/],['hp',/\bhip/],['nk',/neck/]];
+  for(const [k,r] of IJ){const i=T.search(r);if(i>=0&&pain.test(T.slice(Math.max(0,i-30),i+40))&&!m.inj.includes(k))m.inj.push(k);}
+  const mm=T.match(/(\d{2,3})\s*(min|minute)/);if(mm)m.mins=+mm[1];else if(/\b(short|quick|no time|busy)\b/.test(T))m.mins=30;
+  if(/\b(beginner|new to (lifting|the gym)|never lifted|just starting)\b/.test(T))m.lvl=1;
+  return m;
+}
+function coachCtx(m){
+  const C=customCtx(),eq=new Set(m.eq||C.equip);(m.drop||[]).forEach(x=>eq.delete(x));if(!m.eq)eq.add('bw');
+  return {equip:eq,inj:new Set([...C.inj,...m.inj]),maxLvl:m.lvl||C.maxLvl,avoid:C.avoid};
+}
+function coachPick(goals,m,skip){
+  const C=coachCtx(m),used=new Set(skip),out=[];
+  const per=m.mins?Math.max(3,Math.round(m.mins/9)):goals.length>1?Math.max(3,Math.ceil(7/goals.length)):6;
+  for(const G of goals){
+    let n=0;
+    // first pass: only moves a coach would choose for this goal; second pass fills gaps if limits removed too many
+    for(const pass of [0,1])for(const [g,rx,kind] of G.p){
+      if(n>=per||(pass===1&&n>=3))break;
+      const L=(EX[g]||[]).filter(e=>fits(e,C)&&!used.has(e.name));if(!L.length)continue;
+      const same=G.p.filter(x=>x[0]===g&&x[1]).map(x=>x[1]);
+      let e=L.find(e=>rx&&rx.test(e.name))||L.find(e=>same.some(r=>r.test(e.name)));
+      if(!e&&pass===1)e=L.sort((a,b)=>((kind==='c'?(a.c?0:3):(a.c?1:0))+a.lvl*.4+a.i*.05)-((kind==='c'?(b.c?0:3):(b.c?1:0))+b.lvl*.4+b.i*.05))[0];
+      if(!e)continue;
+      used.add(e.name);n++;
+      const D=CDOSE[G.dose],d=e.c?D.c:D.i;
+      out.push({n:e.name,g:e.g,sets:d[0],reps:isTimed(e.name)?TIMED[e.name]+' s':d[1],rest:d[2],why:G.t});
+    }
+  }
+  return out;
+}
+function coachReply(txt){
+  const st=S.coach=S.coach||{msgs:[],mods:null,goals:[],shown:[]};
+  const more=/^(more|other|different|another|else|alternatives?|swap|change( them)?)\b|\b(more (ideas|options|exercises)|different ones|something else)\b/i.test(txt.trim());
+  let goals=CG.filter(G=>G.rx.test(txt));
+  // "bench" also hits "strength"; keep the specific one when both match
+  if(goals.length>1)goals=goals.filter(G=>G.k!=='strength'||!goals.some(x=>['bench','squat','deadlift'].includes(x.k)));
+  const mods=coachMods(txt,st.goals.length&&!goals.length?st.mods:null);
+  if(!goals.length&&st.goals.length&&(more||mods.eq||mods.inj.length||mods.mins||mods.drop||mods.lvl))goals=st.goals;   // a follow-up that only changes limits
+  if(!goals.length)return {html:`I can build around goals like these. Tell me what you want in your own words, and mention any limits like "home gym" or "knee pain".`,chips:CEX};
+  const skip=more?st.shown:[];
+  const sug=coachPick(goals,mods,skip);
+  st.goals=goals;st.mods=mods;st.shown=[...new Set([...(more?st.shown:[]),...sug.map(x=>x.n)])];
+  const lim=[];
+  if(mods.eq)lim.push(mods.eq.length===1&&mods.eq[0]==='bw'?'bodyweight only':mods.eq.map(x=>EQ[x].toLowerCase()).join(', '));
+  if(mods.drop)lim.push('no '+mods.drop.map(x=>EQ[x].toLowerCase()+'s').join(' or '));
+  if(mods.inj.length)lim.push('easy on your '+mods.inj.map(k=>INJ_N[k]).join(' and '));
+  if(mods.mins)lim.push(`about ${mods.mins} minutes`);
+  if(mods.lvl===1)lim.push('beginner-friendly');
+  const head=more?`Here are some different options for ${goals.map(G=>G.t.toLowerCase()).join(' and ')}.`:`Got it: <b>${goals.map(G=>G.t.toLowerCase()).join('</b> and <b>')}</b>${lim.length?` (${lim.join(', ')})`:''}.`;
+  const body=more?'':goals.map(G=>G.why).join(' ')+` Dose: ${[...new Set(goals.map(G=>CDOSE[G.dose].n))].join('; ')}.`;
+  const warn=goals.some(G=>G.k==='deadlift')&&coachCtx(mods).inj.has('lb')?' Your lower back is flagged, so the heaviest hinges are left out. Build up with what is here first.':'';
+  if(!sug.length)return {html:`${head} Nothing in the library fits those limits for this goal. Try loosening the equipment limit.`};
+  return {html:`${head} ${body}${warn}`,sug};
+}
+
+function coachHTML(where){
+  const st=S.coach||{msgs:[]},open=S.coachOpen;
+  const day=where==='ed'?(custDays()[S.bDay]||null):null,b=curBuild();
+  const inDay=new Set(day?day.items.map(x=>x.n):[]);
+  if(!open)return `<button class="coach-cta" data-coach="open"><span class="coach-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg></span><span><b>Lift coach</b><small>What are you looking to accomplish? Get exercise ideas to fill out ${where==='ed'?'this workout':'a workout'}.</small></span><i aria-hidden="true">›</i></button>`;
+  const lastCo=st.msgs.map((m,i)=>m.who==='co'&&m.sug?i:-1).reduce((a,b)=>Math.max(a,b),-1);
+  const msgs=st.msgs.map((m,mi)=>m.who==='me'?`<div class="cm me">${esc(m.t)}</div>`:`<div class="cm co"><div>${m.html}</div>
+      ${m.chips?`<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${m.chips.map(c=>`<button class="chip sm" data-coachq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+      ${m.sug&&mi!==lastCo?`<p class="cs-old">Suggested: ${m.sug.map(x=>esc(x.n)).join(', ')}</p>`:''}
+      ${m.sug&&mi===lastCo?`<div class="csug">${m.sug.map((x,i)=>{const has=inDay.has(x.n);const op=S.coachHow===mi+'|'+i;return `<div class="cs"><div class="cs-row"><span><b>${esc(x.n)}</b><small>${GROUPS[x.g].n} · ${x.sets} × ${esc(x.reps)}${goalsTag(m,x)}</small></span>
+        ${moveOf(x.n)?`<button class="pk-how" data-coachhow="${mi}|${i}" aria-expanded="${op}">${op?'Hide':'How'}</button>`:''}
+        ${where==='ed'?`<button class="chip sm ${has?'':'ink on'}" data-coachadd="${mi}|${i}" ${has?'disabled':''} aria-label="${has?'Added: ':'Add '}${esc(x.n)}">${has?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
+      <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px">Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}</button>`:`<button class="btn" data-coachnew="${mi}" style="padding:11px">Start a workout from these</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
+  return `<div class="panel coach" id="coachBox"><div class="coach-h"><b>Lift coach</b><button class="chip sm" data-coach="close">${st.msgs.length?'Close':'Not now'}</button></div>
+    ${st.msgs.length?`<div class="cms" role="log" aria-live="polite">${msgs}</div>`:`<p class="dx-note" style="margin:0">Tell me what you're after, like "bigger arms and better posture, home gym" or "stronger deadlift, my knee hurts". I'll suggest exercises that fit your equipment and limits.</p><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${CEX.map(c=>`<button class="chip sm" data-coachq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+    <form class="coach-in" id="coachForm"><textarea id="coachTxt" rows="1" maxlength="400" placeholder="What are you looking to accomplish?" aria-label="What are you looking to accomplish?"></textarea><button class="btn" type="submit">Ask</button></form>
+    ${st.msgs.length?`<button class="chip sm" data-coach="reset" style="justify-self:start">Start over</button>`:''}</div>`;
+}
+const goalsTag=(m,x)=>m.sug&&new Set(m.sug.map(s=>s.why)).size>1?` · <span style="color:var(--accent)">${esc(x.why)}</span>`:'';
+function coachAsk(q){
+  q=String(q||'').trim();if(!q)return;
+  const st=S.coach=S.coach||{msgs:[],mods:null,goals:[],shown:[]};
+  st.msgs.push({who:'me',t:q});const r=coachReply(q);st.msgs.push(Object.assign({who:'co'},r));
+  if(st.msgs.length>12)st.msgs=st.msgs.slice(-12);
+  S.coachOpen=true;S.coachHow=null;bRender();
+  const ms=document.querySelectorAll('#coachBox .cm.co');const last=ms[ms.length-1];if(last)last.scrollIntoView({block:'nearest'});
+}
+function coachSug(key){const [mi,i]=String(key).split('|').map(Number);const m=(S.coach||{msgs:[]}).msgs[mi];return m&&m.sug?(i==null||isNaN(i)?m.sug:m.sug[i]):null;}
+document.addEventListener('submit',ev=>{if(ev.target.id==='coachForm'){ev.preventDefault();const t=$('#coachTxt');coachAsk(t.value);const t2=$('#coachTxt');if(t2)t2.focus();}});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='coachTxt'&&ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('#coachForm').requestSubmit();}});
+
 function renderBuildTab(){
   const el=$('#tabBuild');const L=builds();const b=curBuild();
   if(!b){
@@ -2620,6 +2802,7 @@ function renderBuildTab(){
         <button class="newb" data-bnew="week"><b>Week</b><span>Training days that repeat each week</span></button>
         <button class="newb" data-bnew="program"><b>Program</b><span>Several weeks, phases and lighter weeks</span></button>
       </div>
+      ${coachHTML('lib')}
       ${PLAN?`<button class="btn ghost" data-bnew="copy">Start a week from my suggested plan</button>`:''}
       ${L.length?`<div class="eyebrow" style="margin-top:4px">Saved builds</div><div class="blib">${L.map(x=>{const v=volFromItems(buildItems(x));const act=x.id===A.activeBuild&&A.mode==='custom';return `<div class="bcard${act?' act':''}">
         <div class="bcard-fig"><svg viewBox="0 0 200 392" aria-hidden="true">${paintFig(figF(),v.eff,x.kind==='day'?8:16)}</svg><svg viewBox="0 0 200 392" aria-hidden="true">${paintFig(figB(),v.eff,x.kind==='day'?8:16)}</svg></div>
@@ -2683,6 +2866,7 @@ function renderBuildTab(){
   const its=d?d.items.map(x=>({x,e:findEx(x.g,x.n)})).filter(o=>o.e):[];
   const dv=volFromItems(its.map(o=>({e:o.e,sets:o.x.sets})));
   const mins=its.length?dayMins(daysToBlocks(d,x=>x)):0;
+  html+=coachHTML('ed');
   html+=`<div class="day bday">
     <div class="day-h">${isDay?`<h3>Workout</h3>`:`<div class="field" style="flex:1;min-width:0"><label for="bName">Day ${S.bDay+1} name</label><input id="bName" data-bname="1" value="${esc(d.name||'')}" maxlength="40" placeholder="e.g. Arms"></div>`}${its.length?`<span>≈ ${mins} min</span>`:''}${isDay?'':`<button class="ib trash" data-bdeld="1" aria-label="Remove ${esc(d.name||'this day')}" title="Remove day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`}</div>
     ${!isDay&&S.bConfirmDel?`<div class="delbar" role="alert"><span>Remove <b>${esc(d.name||'this day')}</b>${d.items.length?` and its ${d.items.length} exercise${d.items.length===1?'':'s'}`:''}?</span><button class="chip sm del" data-bdelyes="1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg> Remove</button><button class="chip sm" data-bdelno="1">Keep</button></div>`:''}
@@ -2690,6 +2874,7 @@ function renderBuildTab(){
     ${its.length?`<div class="blist">${d.items.map((x,i)=>{const e=findEx(x.g,x.n);if(!e)return '';const ssPrev=i>0&&d.items[i-1].ss;return `<div class="bit${x.ss||ssPrev?' ss':''}">
       <div class="bit-top"><div class="bit-name">${ssPrev?'<em>then</em>':''}${esc(e.name)}<small>${GROUPS[e.g].n} · ${EQ[e.eq]}${e.c?' · compound':''}${fits(e,C)?'':` · <span style="color:var(--red)">${!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'outside your usual picks'}</span>`}</small></div>
         <div class="bit-move"><button class="ib" data-bup="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button class="ib" data-bdown="${i}" aria-label="Move down" ${i===d.items.length-1?'disabled':''}>↓</button><button class="ib" data-bdel="${i}" aria-label="Remove ${esc(e.name)}">✕</button></div></div>
+      ${moveOf(e.name)?`<button class="how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}">${S.bHow===e.name?'Hide diagram':'Show how ›'}</button>${S.bHow===e.name?moveHTML(e.name):''}`:''}
       <div class="bit-ctl">
         <span class="stp"><button class="ib" data-bset="${i}|-1" aria-label="Fewer sets">−</button><b>${x.sets}</b><small>sets</small><button class="ib" data-bset="${i}|1" aria-label="More sets">+</button></span>
         <label class="bf"><input id="breps-${i}" data-breps="${i}" value="${esc(x.reps)}" maxlength="16"  title="${isTimed(x.n)?'Seconds, e.g. 30–45 s':'Use slashes for a pyramid, e.g. 12/10/8/6'}" aria-label="${isTimed(x.n)?'Seconds':'Reps'} for ${esc(e.name)}"><small>${isTimed(x.n)?'time':'reps'}</small></label>
@@ -2721,7 +2906,7 @@ function renderPicker(C){
     <p class="hint" style="text-align:left;margin:0">Tap a muscle on the diagram or pick one below.</p>
     ${bodyPair({},16,g)}
     <div class="scroller">${Object.keys(GROUPS).map(k=>`<button class="chip ${k===g?'on':''}" data-bpg="${k}">${GROUPS[k].n}</button>`).join('')}</div>
-    <div class="list">${list.map(e=>{const has=used.has(e.name);const f=fits(e,C);return `<button class="pk${has?' has':''}" data-badd="${esc(e.name)}" data-badg="${e.g}"><span><b>${e.name}</b><small>${EQ[e.eq]} · ${LVL[e.lvl]}${e.c?' · compound':''}${f?'':' · <span style="color:var(--red)">'+(!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'swapped out')+'</span>'}</small></span><i>${has?'Added ✓':'+ Add'}</i></button>`;}).join('')||'<div class="empty">Nothing fits your equipment and limits here.</div>'}</div>
+    <div class="list">${list.map(e=>{const has=used.has(e.name);const f=fits(e,C);return `<div class="pkr"><div class="pkr-row"><button class="pk${has?' has':''}" data-badd="${esc(e.name)}" data-badg="${e.g}"><span><b>${e.name}</b><small>${EQ[e.eq]} · ${LVL[e.lvl]}${e.c?' · compound':''}${f?'':' · <span style="color:var(--red)">'+(!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'swapped out')+'</span>'}</small></span><i>${has?'Added ✓':'+ Add'}</i></button>${moveOf(e.name)?`<button class="pk-how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}" aria-label="How to do ${esc(e.name)}">${S.bHow===e.name?'Hide':'How'}</button>`:''}</div>${S.bHow===e.name?`<div class="pkr-mv">${moveHTML(e.name)}</div>`:''}</div>`;}).join('')||'<div class="empty">Nothing fits your equipment and limits here.</div>'}</div>
     ${hid?`<button class="chip sm" data-bshowall="1">${S.bShowAll?'Hide':'Show'} ${hid} that don't fit your equipment or injuries</button>`:''}
   </div>`;
 }
@@ -2773,6 +2958,13 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bdelbyes){const L=builds();const k=L.findIndex(x=>x.id===S.bId);if(k>=0){const gone=L.splice(k,1)[0];if(A.activeBuild===gone.id){delete A.activeBuild;A.mode='auto';}toast(gone.name+' deleted');}S.bId=null;S.bDelB=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);return;}
   if(t.dataset.baddDay){bMut(d=>{d.push({id:uid('d'),name:'Day '+(d.length+1),items:[]});S.bDay=d.length-1;S.bPick=true;S.bConfirmDel=false;});return;}
   if(t.dataset.bday!=null){S.bDay=+t.dataset.bday;S.bConfirmDel=false;S.bPick=false;bRender();return;}
+  if(t.dataset.coach){const a=t.dataset.coach;if(a==='open'){S.coachOpen=true;bRender();const x=$('#coachTxt');if(x)x.focus();}else if(a==='close'){S.coachOpen=false;bRender();}else if(a==='reset'){S.coach=null;S.coachHow=null;bRender();const x=$('#coachTxt');if(x)x.focus();}return;}
+  if(t.dataset.coachq){coachAsk(t.dataset.coachq==='more'?'more ideas':t.dataset.coachq);return;}
+  if(t.dataset.coachhow){S.coachHow=S.coachHow===t.dataset.coachhow?null:t.dataset.coachhow;bRender();return;}
+  if(t.dataset.coachadd){const x=coachSug(t.dataset.coachadd);if(!x)return;bMut(d=>{const day=d[S.bDay];if(day&&!day.items.some(y=>y.n===x.n))day.items.push({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest});});toast(x.n+' added');return;}
+  if(t.dataset.coachall){const L=coachSug(t.dataset.coachall)||[];let n=0;bMut(d=>{const day=d[S.bDay];if(!day)return;L.forEach(x=>{if(!day.items.some(y=>y.n===x.n)){day.items.push({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest});n++;}});});toast(n?`Added ${n} exercise${n===1?'':'s'}`:'Already in this workout');return;}
+  if(t.dataset.coachnew){const L=coachSug(t.dataset.coachnew)||[];if(!L.length)return;const b=newBuild('day');const G=(S.coach&&S.coach.goals)||[];b.name=(G.map(x=>x.t).join(' + ')||'Coach workout').slice(0,60);b.phases[0].days[0].name=b.name;b.phases[0].days[0].items=L.map(x=>({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest}));S.bId=b.id;S.bPh=0;S.bDay=0;S.bPick=false;S.bConfirmDel=false;S.bDelB=false;S.coachOpen=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);toast('Workout started from the coach. Adjust anything you like.');return;}
+  if(t.dataset.bhow){S.bHow=S.bHow===t.dataset.bhow?null:t.dataset.bhow;bRender();return;}
   if(t.dataset.btype){A.tplType=t.dataset.btype;save();bRender();return;}
   if(t.dataset.btime){A.tplMins=+t.dataset.btime;save();bRender();return;}
   if(t.dataset.bdrop!=null){bMut(d=>{const x=d[S.bDay].items[+t.dataset.bdrop];if(x.tech==='drop')delete x.tech;else x.tech='drop';});return;}
