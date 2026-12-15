@@ -3163,10 +3163,19 @@ const PHP={
   block:['Block','High volume, then heavier, then a short peak',[['Accumulation',4,'10–12','12–15',4],['Intensification',3,'6–8','10–12',4],['Realization',2,'3–5','8–10',3]]]
 };
 const restFor=(c,reps)=>{const lo=parseInt(reps,10)||10;return c?(lo<=5?180:lo<=8?150:lo<=12?90:60):(lo<=8?90:lo<=12?60:45);};
-function applyPattern(b,key,fromPh){
+// the steps of a pattern, in order or reversed
+function patSteps(key,rev){
+  const st=PHP[key][2];if(!rev)return st;
+  const names=st.map(x=>x[0]),pal=names.every((n,i)=>n===names[names.length-1-i]);
+  if(!pal)return st.slice().reverse();
+  // a pyramid: start at its peak, go down to the lightest step, then climb back to the peak
+  let pk=0;st.forEach((x,i)=>{if(parseInt(x[2],10)<parseInt(st[pk][2],10))pk=i;});
+  const half=st.slice(pk);return half.concat(half.slice(0,-1).reverse());
+}
+function applyPattern(b,key,fromPh,rev){
   const P=PHP[key],base=b.phases[fromPh]||b.phases[0];
-  b.phases=P[2].map(([name,weeks,cr,ir,cs])=>({id:uid('p'),name,weeks,days:base.days.map(d=>({id:uid('d'),name:d.name,items:d.items.map(x=>{const e=findEx(x.g,x.n),c=!!(e&&e.c);const y=Object.assign({},x,{reps:isTimed(x.n)?TIMED[x.n]+' s':c?cr:ir,sets:c?cs:3,rest:isTimed(x.n)?60:restFor(c,c?cr:ir)});delete y.tech;return y;})}))}));
-  b.pattern=key;
+  b.phases=patSteps(key,rev).map(([name,weeks,cr,ir,cs])=>({id:uid('p'),name,weeks,days:base.days.map(d=>({id:uid('d'),name:d.name,items:d.items.map(x=>{const e=findEx(x.g,x.n),c=!!(e&&e.c);const y=Object.assign({},x,{reps:isTimed(x.n)?TIMED[x.n]+' s':c?cr:ir,sets:c?cs:3,rest:isTimed(x.n)?60:restFor(c,c?cr:ir)});delete y.tech;return y;})}))}));
+  b.pattern=key;b.patternRev=!!rev;
 }
 const fits=(e,C)=>C.equip.has(e.eq)&&e.lvl<=C.maxLvl&&!e.inj.some(i=>C.inj.has(i))&&!C.avoid.has(e.name);
 const newItem=e=>({n:e.name,g:e.g,sets:3,reps:isTimed(e.name)?TIMED[e.name]+' s':e.c?'6–10':'10–15',rest:e.c?120:60});
@@ -3590,9 +3599,10 @@ function renderBuildTab(){
       </div>
       ${b.phases.length>1?`<div class="row" style="flex-wrap:wrap;gap:6px">${S.bPhDel?`<button class="chip sm" data-bphdelyes="1" style="color:var(--red)">Delete ${esc(ph.name)}</button><button class="chip sm" data-bphdelno="1">Keep</button>`:`<button class="chip sm" data-bphdup="1" style="flex:none">Duplicate phase</button><button class="chip sm" data-bphdel="1" style="flex:none">Delete phase</button>`}</div>`:`<div class="row"><button class="chip sm" data-bphdup="1" style="flex:none">Duplicate phase as the next block</button></div>`}
       <div class="field"><label>Phase pattern</label><div class="chips">${Object.entries(PHP).map(([k,[n,dsc]])=>`<button class="chip sm ${(S.bPat||b.pattern)===k?'on':''}" data-bpat="${k}" aria-pressed="${(S.bPat||b.pattern)===k}" title="${dsc}">${n}</button>`).join('')}</div>
-        ${S.bPat?(()=>{const P=PHP[S.bPat],wk=P[2].reduce((t,x)=>t+x[1],0),has=ph.days.some(x=>x.items.length);return `<div class="panel" style="background:var(--surface-2);border:0;display:grid;gap:8px;padding:12px"><b>${P[0]}: ${P[1]}.</b>
-          <div class="tl">${P[2].map((x,i)=>Array.from({length:x[1]},()=>`<span class="tw ph${i%4}" title="${x[0]}: main lifts ${x[2]} reps">${x[2].split('–')[0]}</span>`).join('')).join('')}</div>
-          <span class="hint" style="text-align:left;font-size:13px">${P[2].map(x=>`${x[0]} ${x[1]} wk (${x[2]} reps)`).join(' → ')}. ${wk} weeks. Numbers in the timeline are main-lift reps; isolation moves stay a bit higher. Your weight targets follow the reps automatically.</span>
+        ${S.bPat?(()=>{const P=PHP[S.bPat],ST=patSteps(S.bPat,S.bPatRev),wk=ST.reduce((t,x)=>t+x[1],0),has=ph.days.some(x=>x.items.length),pal=P[2].every((x,i)=>x[0]===P[2][P[2].length-1-i][0]);return `<div class="panel" style="background:var(--surface-2);border:0;display:grid;gap:8px;padding:12px"><b>${P[0]}${S.bPatRev?' (reversed)':''}: ${S.bPatRev?(pal?'heavy at both ends, light in the middle':'the same steps in the opposite order'):P[1]}.</b>
+          <div class="chips"><button class="chip sm ${S.bPatRev?'on':''}" data-bpatrev="1" aria-pressed="${!!S.bPatRev}">⇄ Reverse${pal?' (start heavy)':' order'}</button></div>
+          <div class="tl">${ST.map((x,i)=>Array.from({length:x[1]},()=>`<span class="tw ph${i%4}" title="${x[0]}: main lifts ${x[2]} reps">${x[2].split('–')[0]}</span>`).join('')).join('')}</div>
+          <span class="hint" style="text-align:left;font-size:13px">${ST.map(x=>`${x[0]} ${x[1]} wk (${x[2]} reps)`).join(' → ')}. ${wk} weeks. Numbers in the timeline are main-lift reps; isolation moves stay a bit higher. Your weight targets follow the reps automatically.</span>
           ${has?`<span class="hint" style="text-align:left;font-size:13px">Uses the exercises in <b>${esc(ph.name)}</b>${b.phases.length>1?` and replaces your ${b.phases.length} phases`:''}.</span><div class="row"><button class="btn" data-bpatgo="1" style="padding:11px">Apply pattern</button><button class="btn ghost" data-bpatx="1" style="padding:11px 18px;flex:none;width:auto">Cancel</button></div>`:`<span class="hint" style="text-align:left;font-size:13px;color:var(--red)">Add exercises to ${esc(ph.name)} first, then apply.</span>`}</div>`;})():''}</div>
       <div class="field"><label>Progression</label><div class="chips">${Object.entries(PROG_N).map(([k,[n,d]])=>`<button class="chip sm ${b.prog===k?'on':''}" data-bprog="${k}" title="${d}">${n}</button>`).join('')}</div><span class="hint" style="text-align:left">${PROG_N[b.prog||'load'][1]}.</span></div>
       <div class="field"><label>Lighter (deload) week</label><div class="chips">${[[0,'None'],[4,'Every 4th'],[5,'Every 5th'],[6,'Every 6th']].map(([v,n])=>`<button class="chip sm ${+b.deload===v?'on':''}" data-bdl="${v}">${n}</button>`).join('')}</div></div>
@@ -3740,9 +3750,10 @@ document.addEventListener('click',ev=>{
   if(t.dataset.btype){A.tplType=t.dataset.btype;save();bRender();return;}
   if(t.dataset.btime){A.tplMins=+t.dataset.btime;save();bRender();return;}
   if(t.dataset.bdrop!=null){bMut(d=>{const x=d[S.bDay].items[+t.dataset.bdrop];if(x.tech==='drop')delete x.tech;else x.tech='drop';});return;}
-  if(t.dataset.bpat){S.bPat=S.bPat===t.dataset.bpat?null:t.dataset.bpat;bRender();return;}
+  if(t.dataset.bpat){S.bPat=S.bPat===t.dataset.bpat?null:t.dataset.bpat;const cb=curBuild();S.bPatRev=!!(S.bPat&&cb&&cb.pattern===S.bPat&&cb.patternRev);bRender();return;}
+  if(t.dataset.bpatrev){S.bPatRev=!S.bPatRev;bRender();return;}
   if(t.dataset.bpatx){S.bPat=null;bRender();return;}
-  if(t.dataset.bpatgo){const k=S.bPat;bMutB(b=>{applyPattern(b,k,S.bPh);if(b.deload&&(k==='wave'||k==='wpyr'))b.deload=0;S.bPh=0;S.bDay=0;S.bPat=null;});toast(PHP[k][0]+' pattern applied: '+curBuild().phases.length+' phases, '+totalWeeks(curBuild())+' weeks');return;}
+  if(t.dataset.bpatgo){const k=S.bPat,rv=!!S.bPatRev;bMutB(b=>{applyPattern(b,k,S.bPh,rv);if(b.deload&&(k==='wave'||k==='wpyr'))b.deload=0;S.bPh=0;S.bDay=0;S.bPat=null;});toast(PHP[k][0]+(rv?' (reversed)':'')+' pattern applied: '+curBuild().phases.length+' phases, '+totalWeeks(curBuild())+' weeks');return;}
   if(t.dataset.btpl){tplDefaults();const T=TPL.find(x=>x[0]===t.dataset.btpl);let mins=0;bMut(d=>{if(!d.length)d.push({id:uid('d'),name:T[1],items:[]});const day=d[S.bDay]||d[0];if(/^Day \d+$/.test(day.name)||!day.name||day.name==='Workout')day.name=T[1];const b=curBuild();if(b.kind==='day'&&/^Workout \d+$/.test(b.name))b.name=T[1];day.items=day.items.concat(tplItems(T,A.tplType,A.tplMins,day.items.map(x=>x.n)));mins=dayMins(daysToBlocks(day,x=>x));});toast(`${T[1]} · ${TTYPE.find(x=>x[0]===A.tplType)[1].toLowerCase()} · about ${mins} min. Adjust anything you like.`);return;}
   if(t.dataset.bpick!=null){S.bPick=t.dataset.bpick==='1';if(S.bPick&&!S.bPickG)S.bPickG='biceps';bRender();return;}
   if(t.dataset.bpg){S.bPickG=t.dataset.bpg;bRender();return;}
