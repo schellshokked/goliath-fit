@@ -1,6 +1,6 @@
 // Goliath Strength Trainer offline support. Bump VERSION whenever index.html changes.
-const VERSION = 'goliath-v37';
-const SHELL = ['./', './index.html', './config.js', './auth.js', './social.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png', './notify.js'];
+const VERSION = 'goliath-v38';
+const SHELL = ['./', './index.html', './config.js', './auth.js', './social.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png', './notify.js', './install.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
