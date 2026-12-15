@@ -2820,6 +2820,16 @@ function spreadPlan(sug,days,sessCap){
   const over=sim.map((d,i)=>i).filter(i=>dayMins(daysToBlocks({items:sim[i].items},y=>y))>sessCap);
   return {unplaced,over,sim};
 }
+// The day with the least training time that can still take this move without going past ~10 hard sets
+// for its muscle in one session. Falls back to the shortest day overall.
+function coachShortest(days,x){
+  let best=-1,bm=1e9,any=-1,am=1e9;
+  days.forEach((d,i)=>{if(d.items.some(y=>y.n===x.n))return;const m=dayMins(daysToBlocks({items:d.items},y=>y));
+    if(m<am){am=m;any=i;}if((coachVol(d.items)[x.g]||0)+(+x.sets||3)<=10.5&&m<bm){bm=m;best=i;}});
+  return best>=0?best:any;
+}
+function coachTarget(days,x){return x.day==='s'?coachShortest(days,x):x.day!=null?x.day:S.bDay;}
+function coachDone(x,has){const D=custDays();if(x.at!=null)return !!(D[x.at]&&D[x.at].items.some(y=>y.n===x.n));return x.day!=null&&x.day!=='s'?!!(D[x.day]||{items:[]}).items.some(y=>y.n===x.n):x.day==='s'?false:has;}
 function coachInsert(day,x){
   if(day.items.some(y=>y.n===x.n))return false;const e=findEx(x.g,x.n),it={n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest};
   if(e&&e.c){const at=day.items.findIndex(y=>{const f=findEx(y.g,y.n);return f&&!f.c&&!y.ss;});day.items.splice(at<0?day.items.length:at,0,it);}else day.items.push(it);
@@ -2888,9 +2898,9 @@ function coachHTML(where){
       ${m.sug&&mi!==lastCo?`<p class="cs-old">Suggested: ${m.sug.map(x=>esc(x.n)).join(', ')}</p>`:''}
       ${m.sug&&mi===lastCo?`<div class="csug">${m.sug.map((x,i)=>{const has=inDay.has(x.n);const op=S.coachHow===mi+'|'+i;return `<div class="cs"><div class="cs-row"><span><b>${esc(x.n)}</b><small>${GROUPS[x.g].n} · ${x.sets} × ${esc(x.reps)}${goalsTag(m,x)}${x.adj?` · <span style="color:var(--yellow)">also trained next door</span>`:''}</small></span>
         ${moveOf(x.n)?`<button class="pk-how" data-coachhow="${mi}|${i}" aria-expanded="${op}">${op?'Hide':'How'}</button>`:''}
-        ${where==='ed'&&x.day!=null?`<select class="cs-day" data-coachday="${mi}|${i}" aria-label="Day for ${esc(x.n)}">${custDays().map((dd,j)=>`<option value="${j}" ${j===x.day?'selected':''}>${esc(dd.name||'Day '+(j+1))}</option>`).join('')}</select>`:''}
-        ${where==='ed'?`<button class="chip sm ${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'':'ink on'}" data-coachadd="${mi}|${i}" ${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'disabled':''} aria-label="Add ${esc(x.n)}">${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
-      <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px">${m.sug.some(x=>x.day!=null)?'Add all to their days':`Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}`}</button>`:`<button class="btn" data-coachweek="${mi}" style="padding:11px">Spread over a week</button><button class="btn ghost" data-coachnew="${mi}" style="padding:11px">One workout</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
+        ${where==='ed'&&x.day!=null?`<select class="cs-day" data-coachday="${mi}|${i}" aria-label="Day for ${esc(x.n)}"><option value="s" ${x.day==='s'?'selected':''}>Shortest day${(()=>{const k=coachShortest(custDays(),x);return k<0?'':' ('+esc(custDays()[k].name||'Day '+(k+1))+')';})()}</option>${custDays().map((dd,j)=>`<option value="${j}" ${j===x.day?'selected':''}>${esc(dd.name||'Day '+(j+1))}</option>`).join('')}</select>`:''}
+        ${where==='ed'?`<button class="chip sm ${coachDone(x,has)?'':'ink on'}" data-coachadd="${mi}|${i}" ${coachDone(x,has)?'disabled':''} aria-label="Add ${esc(x.n)}">${coachDone(x,has)?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
+      <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px;flex:1 1 100%">${m.sug.some(x=>x.day!=null)?'Add all to their days':`Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}`}</button>${m.sug.some(x=>x.day!=null)&&custDays().length>1?`<button class="btn ghost" data-coachshort="${mi}" style="padding:11px;flex:1 1 auto">Add all to shortest days</button>`:''}`:`<button class="btn" data-coachweek="${mi}" style="padding:11px">Spread over a week</button><button class="btn ghost" data-coachnew="${mi}" style="padding:11px">One workout</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
   return `<div class="panel coach" id="coachBox"><div class="coach-h"><b>Lift coach</b><button class="chip sm" data-coach="close">${st.msgs.length?'Close':'Not now'}</button></div>
     ${st.msgs.length?`<div class="cms" role="log" aria-live="polite">${msgs}</div>`:`<p class="dx-note" style="margin:0">Tell me what you're after, like "bigger arms and better posture, home gym" or "stronger deadlift, my knee hurts". I'll suggest exercises that fit your equipment and limits.</p><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${CEX.map(c=>`<button class="chip sm" data-coachq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
     <form class="coach-in" id="coachForm"><textarea id="coachTxt" rows="1" maxlength="400" placeholder="What are you looking to accomplish?" aria-label="What are you looking to accomplish?"></textarea><button class="btn" type="submit">Ask</button></form>
@@ -2906,7 +2916,7 @@ function coachAsk(q){
   const ms=document.querySelectorAll('#coachBox .cm.co');const last=ms[ms.length-1];if(last)last.scrollIntoView({block:'nearest'});
 }
 function coachSug(key){const [mi,i]=String(key).split('|').map(Number);const m=(S.coach||{msgs:[]}).msgs[mi];return m&&m.sug?(i==null||isNaN(i)?m.sug:m.sug[i]):null;}
-document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.coachday){const x=coachSug(t.dataset.coachday);if(!x)return;x.day=+t.value;try{save();}catch(e){}renderBuildTab();}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.coachday){const x=coachSug(t.dataset.coachday);if(!x)return;x.day=t.value==='s'?'s':+t.value;x.at=null;try{save();}catch(e){}renderBuildTab();}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='coachForm'){ev.preventDefault();const t=$('#coachTxt');coachAsk(t.value);const t2=$('#coachTxt');if(t2)t2.focus();}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='coachTxt'&&ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('#coachForm').requestSubmit();}});
 
@@ -3080,8 +3090,9 @@ document.addEventListener('click',ev=>{
   if(t.dataset.coach){const a=t.dataset.coach;if(a==='open'){S.coachOpen=true;bRender();const x=$('#coachTxt');if(x)x.focus();}else if(a==='close'){S.coachOpen=false;bRender();}else if(a==='reset'){S.coach=null;S.coachHow=null;bRender();const x=$('#coachTxt');if(x)x.focus();}return;}
   if(t.dataset.coachq){coachAsk(t.dataset.coachq==='more'?'more ideas':t.dataset.coachq);return;}
   if(t.dataset.coachhow){S.coachHow=S.coachHow===t.dataset.coachhow?null:t.dataset.coachhow;bRender();return;}
-  if(t.dataset.coachadd){const x=coachSug(t.dataset.coachadd);if(!x)return;let ok=false;const di=x.day!=null?x.day:S.bDay;bMut(d=>{const day=d[di];if(day)ok=coachInsert(day,x);});const dn=(custDays()[di]||{}).name;toast(ok?`${x.n} added${x.day!=null&&dn?' to '+dn:''}`:'Already there');return;}
-  if(t.dataset.coachall){const L=coachSug(t.dataset.coachall)||[];let n=0;const hit=new Set();bMut(d=>{L.forEach(x=>{const di=x.day!=null?x.day:S.bDay;const day=d[di];if(day&&coachInsert(day,x)){n++;hit.add(di);}});});toast(n?`Added ${n} exercise${n===1?'':'s'}${hit.size>1?' across '+hit.size+' days':''}`:'Already in this workout');return;}
+  if(t.dataset.coachadd){const x=coachSug(t.dataset.coachadd);if(!x)return;let ok=false,di=S.bDay;bMut(d=>{di=coachTarget(d,x);const day=d[di];if(day)ok=coachInsert(day,x);if(ok)x.at=di;});const dn=(custDays()[di]||{}).name;toast(ok?`${x.n} added${x.day!=null&&dn?' to '+dn:''}`:'Already there');return;}
+  if(t.dataset.coachall){const L=coachSug(t.dataset.coachall)||[];let n=0;const hit=new Set();bMut(d=>{L.forEach(x=>{const di=coachTarget(d,x);const day=d[di];if(day&&coachInsert(day,x)){n++;hit.add(di);x.at=di;}});});toast(n?`Added ${n} exercise${n===1?'':'s'}${hit.size>1?' across '+hit.size+' days':''}`:'Already in this workout');return;}
+  if(t.dataset.coachshort){const L=coachSug(t.dataset.coachshort)||[];let n=0;const hit=new Set();bMut(d=>{L.forEach(x=>{if(coachDone(x,false))return;const di=coachShortest(d,x);const day=d[di];if(day&&coachInsert(day,x)){n++;hit.add(di);x.at=di;x.day=di;}});});toast(n?`Added ${n} exercise${n===1?'':'s'} to the shortest day${hit.size>1?'s':''}`:'Already added');return;}
   if(t.dataset.coachweek){const L=coachSug(t.dataset.coachweek)||[];if(!L.length)return;
     const nd=Math.max(2,Math.min(6,+A.days||3,Math.ceil(L.length/3))),b=newBuild('week'),ph=b.phases[0];const G=(S.coach&&S.coach.goals)||[];
     b.name=((G.map(x=>x.t).join(' + ')||'Coach')+' week').slice(0,60);
