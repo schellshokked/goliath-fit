@@ -881,7 +881,9 @@ glutes:[
 "Glute Bridge|bw|1|||Ribs down, squeeze for two seconds at the top.",
 "Cable Kickback|cb|1|||Slight forward lean, kick back without arching.",
 "Hip Abduction Machine|mc|1|||Lean forward slightly to reach the upper glutes.",
-"Band Lateral Walk|bd|1|||Band above the knees, stay low, small steps."],
+"Band Lateral Walk|bd|1|||Band above the knees, stay low, small steps.",
+"Single-Leg Hip Thrust|bw|2|c||Upper back on a bench, one foot planted, drive the hip up and keep the pelvis level.",
+"Single-Leg Glute Bridge|bw|1|||One foot planted, the other leg straight, lift without letting the hips tilt."],
 quads:[
 "Back Squat|bb|2|cs|kn,lb,nk|Brace, sit between your hips, knees track over the toes.",
 "Front Squat|bb|3|c|kn|Elbows high, torso tall, sit straight down.",
@@ -894,7 +896,11 @@ quads:[
 "Band Squat|bd|1|c||Stand on the band, handles at the shoulders, squat to depth.",
 "Cable Goblet Squat|cb|1|c||Hold a rope at your chest from a low pulley and sit straight down.",
 "Leg Extension|mc|1||kn|Pause at the top, lower for three seconds.",
-"Sissy Squat|bw|3||kn|Hold a support and lean back as the knees travel forward."],
+"Sissy Squat|bw|3||kn|Hold a support and lean back as the knees travel forward.",
+"Single-Leg Leg Press|mc|1|c||One foot in the middle of the platform, lower under control, push through the whole foot.",
+"Single-Leg Leg Extension|mc|1||kn|One leg at a time. Pause at the top, lower for three seconds.",
+"Dumbbell Reverse Lunge|db|1|c|kn|Step back, lower the back knee toward the floor, drive up through the front heel.",
+"Box Pistol Squat|bw|2|c|kn|On one leg, sit back to a box with the other leg out in front, then stand without rocking."],
 hamstrings:[
 "Romanian Deadlift|bb|2|c|lb,pg|Hips back, soft knees, bar close to the legs.",
 "Dumbbell Romanian Deadlift|db|1|c|lb,pg|Dumbbells trace the front of the thighs, flat back.",
@@ -904,7 +910,8 @@ hamstrings:[
 "Seated Leg Curl|mc|1|||Lean forward slightly for a bigger stretch.",
 "Cable Pull-Through|cb|1|||Face away from a low cable, hinge, then snap the hips forward.",
 "Stability Ball Leg Curl|bw|1|||Hips up in a bridge, roll the ball in with your heels.",
-"Nordic Curl|bw|3||kn|Anchor the heels and lower as slowly as you can."],
+"Nordic Curl|bw|3||kn|Anchor the heels and lower as slowly as you can.",
+"Single-Leg Lying Leg Curl|mc|1|||One leg at a time, hips pinned to the pad, curl and squeeze."],
 adductors:[
 "Adductor Machine|mc|1||hp|Sit tall, squeeze in, slow return.",
 "Sumo Goblet Squat|db|1|c||Wide stance, toes out, sit straight down.",
@@ -924,7 +931,7 @@ calves:[
 };
 const EX = {};
 // pg: avoid in pregnancy (flat on the back or belly, crunching, impact, max-effort strain). pp: avoid early postpartum (crunching, impact, heavy strain)
-const PG_X=['Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
+const PG_X=['Single-Leg Glute Bridge','Single-Leg Hip Thrust','Single-Leg Lying Leg Curl','Box Pistol Squat','Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
 const PP_X=['Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Conventional Deadlift','Nordic Curl','Weighted Dip','Sissy Squat','Jump Rope'];
 for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s.split('|');const ij=inj?inj.split(','):[];if(PG_X.includes(name))ij.push('pg');if(PP_X.includes(name))ij.push('pp');return {name,eq,lvl:+lvl,c:fl.includes('c'),s:fl.includes('s'),inj:ij,cue,g,i};});
 
@@ -933,10 +940,14 @@ for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s
 const TIMED={'Plank':'30–60','Side Plank':'20–45','Hollow Body Hold':'20–40','Dead Hang':'20–45',"Farmer's Carry":'30–45','Suitcase Carry':'30–45','Kettlebell Suitcase Carry':'30–45','Kettlebell Bottoms-Up Hold':'20–30','Superman Hold':'20–30','Copenhagen Plank':'15–30','Jump Rope':'45–60'};
 const PER_SIDE=new Set(['Side Plank','Copenhagen Plank','Suitcase Carry','Kettlebell Suitcase Carry','Kettlebell Bottoms-Up Hold']);
 const isTimed=n=>!!TIMED[n];
+const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise']);
+const isUni=n=>UNI.has(n);
+const UNI_NEW=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat']);
 const secTxt=n=>TIMED[n]+' s'+(PER_SIDE.has(n)?' / side':'');
 // what to print for an exercise's prescription; timed moves always read in seconds
 const topSec=n=>+String(TIMED[n]).split('–').pop();
-function doseOf(it,name,sep){name=name||it.e.name;sep=sep||' × ';if(isTimed(name))return `${it.sets}${sep}${/\ds\b|\d s\b/.test(String(it.reps))?it.reps:secTxt(name)}`;return it.pyr?it.pyr:`${it.sets}${sep}${it.reps}`;}
+function doseOf(it,name,sep){name=name||it.e.name;const r=doseOf0(it,name,sep);return isUni(name)&&!isTimed(name)?r+' / leg':r;}
+function doseOf0(it,name,sep){name=name||it.e.name;sep=sep||' × ';if(isTimed(name))return `${it.sets}${sep}${/\ds\b|\d s\b/.test(String(it.reps))?it.reps:secTxt(name)}`;return it.pyr?it.pyr:`${it.sets}${sep}${it.reps}`;}
 // ---------- exercise figure rig ----------
 // A jointed figure with fixed human proportions, drawn in the body map's style. Poses are joint angles, so limbs never
 // stretch, and a rep is played by turning the joints from the start pose to the finish pose. Hands and feet that stay
@@ -1331,6 +1342,19 @@ ex('Barbell Shrug',{k:[shrS,P(shrS,{shr:6.5})],p:[{k:'barF',at:'mid',half:24}],p
 ex('Dumbbell Shrug',{k:[P(shrS,{ua:8,fa:8}),P(shrS,{ua:8,fa:8,shr:6.5})],p:[DBE('hn'),DBE('hn2')],pin:['an','an2']});
 ex('Cable Shrug',{k:[shrS,P(shrS,{shr:6.5})],p:[{k:'cable',x:44.8,y:FLOOR,to:'mid'},{k:'barF',at:'mid',half:16}],pin:['an','an2']});
 ex('Jump Rope',{k:[{f:1,ua:22,fa:58,th:3,sk:2,at:{an:[44,AY]}},{f:1,ua:22,fa:58,th:3,sk:-2,at:{an:[44,AY-5]}}],p:[{k:'rope',mx:[44.8,44.8],my:[100,-6]}]});
+
+// ================= SINGLE-LEG =================
+// the working leg is the near one; the resting leg sits behind it
+const lpE=EXM['Leg Press'];
+ex('Single-Leg Leg Press',{k:[P(lpE.k[0],{th2:128,sk2:8,ft2:100}),P(lpE.k[1],{th2:128,sk2:8,ft2:100})],p:lpE.p});
+const leE=EXM['Leg Extension'];
+ex('Single-Leg Leg Extension',{k:[P(leE.k[0],{th2:86,sk2:-6,ft2:90}),P(leE.k[1],{th2:86,sk2:-6,ft2:90})],p:leE.p});
+const llcE=EXM['Lying Leg Curl'];
+ex('Single-Leg Lying Leg Curl',{k:[P(llcE.k[0],{th2:-90,sk2:-90,ft2:-10}),P(llcE.k[1],{th2:-90,sk2:-90,ft2:-10})],p:llcE.p});
+ex('Single-Leg Hip Thrust',{k:[P(thrustS,{th2:172,sk2:96,ft2:180}),P(thrustE,{th2:172,sk2:96,ft2:180})],p:[...bench(0,70,22)],feet:{an:[60,AY]}});
+ex('Single-Leg Glute Bridge',{k:[P(bridgeS,{th2:122,sk2:122,ft2:200}),P(bridgeS,{t:-74,n:-82,th:112,th2:104,sk2:104,ft2:190,at:{hp:[40,74]}})],p:[...mat(4,72)],feet:{an:[58,AY]},hands:{hn:[44,91],hn2:[44,91]}});
+ex('Dumbbell Reverse Lunge',{k:[P(ST,{}),P(ST,{t:6,th:86,sk:-8,th2:-6,sk2:-86,ft2:30})],p:[DBE('hn2'),DBE()],pin:['an']});
+ex('Box Pistol Squat',{k:[P(ST,{th2:16,sk2:8,ft2:100,ua:82,fa:86}),P(ST,{t:40,n:24,th:98,sk:-30,th2:80,sk2:82,ft2:170,ua:84,fa:88})],p:[...box(25,74,14)],pin:['an']});
 
 // ---- frames ----
 function exPoses(name){const M=EXM[name];if(!M._A){M._A=exPlace(M.k[0]);M._B=exPlace(M.k[1]||M.k[0]);M._J0=(M._A.f?rgJointsF:rgJoints)(M._A);}return M;}
@@ -1809,7 +1833,7 @@ function build(a){
   const usedTech=new Set();
 
   function pick(g,kind,dayUsed){
-    const list=(EX[g]||[]).filter(e=>equip.has(e.eq)&&e.lvl<=maxLvl&&!e.inj.some(i=>inj.has(i))&&!dayUsed.has(e.name)&&!avoid.has(e.name));
+    const list=(EX[g]||[]).filter(e=>equip.has(e.eq)&&e.lvl<=maxLvl&&!e.inj.some(i=>inj.has(i))&&!dayUsed.has(e.name)&&!avoid.has(e.name)&&(!UNI_NEW.has(e.name)||uniG.has(g)));
     if(!list.length)return null;
     let best=null,bs=-1e9;
     for(const e of list){
@@ -1824,7 +1848,7 @@ function build(a){
     }
     return best;
   }
-  const blockTime=b=>{const sets=b.items[0].sets;const rest=Math.max(...b.items.map(i=>i.rest));return (sets*(45*b.items.length+rest))/60+1.5;};
+  const blockTime=b=>{const sets=b.items[0].sets;const rest=Math.max(...b.items.map(i=>i.rest));return (sets*(45*b.items.reduce((t,i)=>t+(isUni(i.e.name)?2:1),0)+rest))/60+1.5;};
 
   let overT=0;
   const out=keys.map((k,di)=>{
@@ -2985,7 +3009,7 @@ function daysToBlocks(d,setsFor,firstNote){
   if(firstNote&&blocks[0])blocks[0].items[0].notes.unshift(firstNote);
   return blocks;
 }
-const dayMins=blocks=>Math.round(blocks.reduce((t,b)=>t+(b.items[0].sets*(45*b.items.length+Math.max(...b.items.map(i=>i.rest))))/60+1.5,0)+7);
+const dayMins=blocks=>Math.round(blocks.reduce((t,b)=>t+(b.items[0].sets*(45*b.items.reduce((t,i)=>t+(isUni(i.e.name)?2:1),0)+Math.max(...b.items.map(i=>i.rest))))/60+1.5,0)+7);
 // the build the Gym tab runs, at this week of the program
 function buildCustom(){
   const b=builds().find(x=>x.id===A.activeBuild);if(!b)return null;
@@ -3113,6 +3137,8 @@ const CG=[
   p:[['glutes',/Hip Thrust/,'c'],['glutes',/Bulgarian|Step-Up/,'c'],['hamstrings',/Romanian/,'c'],['glutes',/Kickback|Glute Bridge/],['glutes',/Abduction|Lateral Walk/]]},
  {k:'legs',t:'Bigger legs',rx:/\b(legs?|quads?|thighs?|wheels|tree trunks)\b/i,dose:'hyp',why:'Train quads and hamstrings directly, with one heavy squat pattern and machines or single-leg work for extra volume.',
   p:[['quads',/Back Squat|Hack|Leg Press|Front Squat/,'c'],['hamstrings',/Romanian/,'c'],['quads',/Leg Press|Goblet|Walking Lunge/,'c'],['hamstrings',/Leg Curl/],['quads',/Leg Extension/],['calves',/Standing Calf|Seated Calf/]]},
+ {k:'uni',t:'Single-leg strength and evening out sides',rx:/\b(single[- ]legs?|one[- ]leg(ged)?|unilateral|imbalances?|uneven|weaker|weak (leg|side)|stronger (leg|side)|one side|lopsided)\b/i,dose:'hyp',why:'Training one leg at a time shows and fixes side-to-side differences and builds balance. Start each set with your weaker leg, then match those reps with the stronger one.',
+  p:[['quads',/Single-Leg Leg Press|Bulgarian/,'c'],['hamstrings',/Single-Leg Romanian/,'c'],['glutes',/Single-Leg Hip Thrust|Step-Up/,'c'],['quads',/Reverse Lunge|Box Pistol/,'c'],['hamstrings',/Single-Leg Lying Leg Curl/],['quads',/Single-Leg Leg Extension/],['calves',/Single-Leg Dumbbell Calf/]]},
  {k:'calves',t:'Bigger calves',rx:/\b(calf|calves)\b/i,dose:'hyp',why:'Calves are stubborn: train them 3 or 4 times a week, with full stretches at the bottom and a pause there.',
   p:[['calves',/Standing Calf|Leg Press Calf|Single-Leg/],['calves',/Seated Calf/],['calves',/Tibialis/]]},
  {k:'back',t:'A thicker, stronger back',rx:/\b(back thickness|thick back|thicker back|upper back|back strength|stronger back|rows?)\b/i,dose:'hyp',why:'Rows build thickness; pull from more than one angle and keep the lower back strong.',
@@ -3137,7 +3163,7 @@ const CDOSE={hyp:{c:[3,'6–10',120],i:[3,'10–15',60],n:'3 sets of 6–10 on b
   post:{c:[3,'10–12',60],i:[3,'12–15',45],n:'3 sets of 12–15, slow and controlled'},core:{c:[3,'8–12',60],i:[3,'10–15',45],n:'3 sets, quality over speed'},
   fat:{c:[3,'8–12',60],i:[3,'12–15',45],n:'moderate weights, 8–15 reps, short rest; pair moves to keep moving'},pow:{c:[4,'3–5',150],i:[3,'6–8',90],n:'low reps moved fast, full rest between sets'},
   end:{c:[3,'12–20',45],i:[3,'15–20',30],n:'12–20 reps with short rest, ideally as a circuit'}};
-const CEX=['Bigger arms','Better posture','Stronger deadlift','Wider back','Bigger glutes','Jump higher','Lose fat, keep muscle','Stronger core'];
+const CEX=['Bigger arms','Better posture','Stronger deadlift','Wider back','Bigger glutes','Single-leg strength','Jump higher','Lose fat, keep muscle','Stronger core'];
 
 // read limits and preferences out of the message
 function coachMods(txt,prev){
@@ -3326,6 +3352,7 @@ function coachReply(txt,where){
   let goals=CG.filter(G=>G.rx.test(txt));
   // "bench" also hits "strength"; keep the specific one when both match
   if(goals.length>1)goals=goals.filter(G=>G.k!=='strength'||!goals.some(x=>['bench','squat','deadlift'].includes(x.k)));
+  if(goals.some(G=>G.k==='uni')){if(!/\b(bigger|size|mass|quads?|thighs?)\b/i.test(txt))goals=goals.filter(G=>G.k!=='legs');if(!/\b(overall|powerlift|1rm|max)\b/i.test(txt))goals=goals.filter(G=>G.k!=='strength');}
   const mods=coachMods(txt,st.mods);
   if(!goals.length&&st.goals.length&&(more||mods.eq||mods.inj.length||mods.mins||mods.drop||mods.lvl))goals=st.goals;   // a follow-up that only changes limits
   if(!goals.length){st.mods=mods;   // remember limits said on their own ("my knee hurts") for the goal that follows
