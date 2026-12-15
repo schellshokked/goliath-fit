@@ -549,6 +549,8 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .crec ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .coach-in{display:flex;gap:8px;align-items:flex-end}
 .coach-in textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:120px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:500 16px/1.35 var(--f-body)}
+.bwarn{background:var(--red-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:13.5px;color:var(--ink)}
+.bwarn p{margin:4px 0}.bwarn b{color:var(--red)}
 .coach-in .btn{width:auto;flex:none;padding:11px 16px;border-radius:14px}
 .pkr-row{display:flex;align-items:center}
 .pkr-row .pk{flex:1;min-width:0}
@@ -768,7 +770,7 @@ biceps:[
 "Incline Dumbbell Curl|db|2|||Arms hang behind the body for a long stretch.",
 "Cable Curl|cb|1|||Step back so tension stays on at the bottom.",
 "Preacher Curl Machine|mc|1||el|Full stretch at the bottom without bouncing.",
-"Chin-Up|bw|2|c||Palms toward you, chest to the bar.",
+"Chin-Up|bw|2|c|sh|Palms toward you, chest to the bar.",
 "Concentration Curl|db|1|||Elbow braced on the inner thigh, slow lowering.",
 "Band Curl|bd|1|||Stand on the band and squeeze hard at the top."],
 triceps:[
@@ -787,7 +789,7 @@ forearms:[
 "Reverse Wrist Curl|db|1||el|Palms down, light weight, slow reps.",
 "Reverse Barbell Curl|bb|1||el|Overhand grip, elbows still.",
 "Cable Wrist Curl|cb|1|||Kneel at a low pulley and curl only at the wrist.",
-"Dead Hang|bw|1|||Hang from a bar with shoulders lightly engaged. Train for time.",
+"Dead Hang|bw|1||sh|Hang from a bar with shoulders lightly engaged. Train for time.",
 "Kettlebell Bottoms-Up Hold|kb|2|||Hold the bell upside down at shoulder height. Grip hard."],
 abs:[
 "Plank|bw|1|||Ribs down, glutes tight, breathe behind the brace.",
@@ -825,21 +827,21 @@ upperback:[
 "Band Row|bd|1|c||Anchor at chest height, row and squeeze.",
 "Reverse Pec Deck|mc|1|||Arms nearly straight, sweep back to the line of the body."],
 lats:[
-"Pull-Up|bw|2|c||Start from a dead hang, drive the elbows to your back pockets.",
+"Pull-Up|bw|2|c|sh|Start from a dead hang, drive the elbows to your back pockets.",
 "Lat Pulldown|cb|1|c||Slight lean back, pull the bar to the top of the chest.",
 "Neutral-Grip Pulldown|cb|1|c||Palms facing, elbows drive down and in.",
 "One-Arm Dumbbell Row|db|1|c||Knee on the bench, pull the dumbbell toward the hip.",
-"Band-Assisted Pull-Up|bd|1|c||Loop a band over the bar for help at the bottom.",
+"Band-Assisted Pull-Up|bd|1|c|sh|Loop a band over the bar for help at the bottom.",
 "Kettlebell Gorilla Row|kb|2|c|lb|Wide-stance hinge, alternate rows from the floor.",
 "Straight-Arm Pulldown|cb|1|||Arms long, sweep the bar down to your thighs.",
 "Machine Pullover|mc|1|||Elbows on the pads, drive down in an arc.",
 "Single-Arm Cable Row|cb|1|c||Kneel or stand, reach long, then pull the elbow to your hip.",
 "Dumbbell Pullover|db|1||sh|Lie across a bench, lower the dumbbell behind your head with soft elbows."],
 lowerback:[
-"Romanian Deadlift|bb|2|c|lb|Push the hips back, bar slides down the thighs, flat back.",
+"Romanian Deadlift|bb|2|c|lb,pg|Push the hips back, bar slides down the thighs, flat back.",
 "Conventional Deadlift|bb|3|c|lb|Bar over midfoot, wedge into it, push the floor away.",
 "Good Morning|bb|2|c|lb|Bar on your back, hinge with soft knees to a hamstring stretch.",
-"Kettlebell Swing|kb|2|c|lb|Hike the bell back, snap the hips, arms only guide it.",
+"Kettlebell Swing|kb|2|c|lb,pg,pp|Hike the bell back, snap the hips, arms only guide it.",
 "45° Back Extension|mc|1|||Hinge over the pad and stop at a straight body line.",
 "Reverse Hyperextension|mc|2|||Face down, lift the legs with the glutes, not the low back.",
 "Bird Dog|bw|1|||Reach opposite arm and leg and keep the pelvis level.",
@@ -850,7 +852,7 @@ glutes:[
 "Bulgarian Split Squat|db|2|c|kn|Rear foot on a bench, lean slightly forward to bias the glutes.",
 "Sumo Deadlift|bb|2|c|lb,hp|Wide stance, toes out, push the knees out as you stand.",
 "Dumbbell Step-Up|db|1|c|kn|Knee-height box, drive through the front heel.",
-"Kettlebell Swing|kb|2|c|lb|Snap the hips and squeeze the glutes hard at the top.",
+"Kettlebell Swing|kb|2|c|lb,pg,pp|Snap the hips and squeeze the glutes hard at the top.",
 "Glute Bridge|bw|1|||Ribs down, squeeze for two seconds at the top.",
 "Cable Kickback|cb|1|||Slight forward lean, kick back without arching.",
 "Hip Abduction Machine|mc|1|||Lean forward slightly to reach the upper glutes.",
@@ -869,9 +871,9 @@ quads:[
 "Leg Extension|mc|1||kn|Pause at the top, lower for three seconds.",
 "Sissy Squat|bw|3||kn|Hold a support and lean back as the knees travel forward."],
 hamstrings:[
-"Romanian Deadlift|bb|2|c|lb|Hips back, soft knees, bar close to the legs.",
-"Dumbbell Romanian Deadlift|db|1|c|lb|Dumbbells trace the front of the thighs, flat back.",
-"Single-Leg Romanian Deadlift|db|2|c|lb|Reach the back leg long, keep the hips square.",
+"Romanian Deadlift|bb|2|c|lb,pg|Hips back, soft knees, bar close to the legs.",
+"Dumbbell Romanian Deadlift|db|1|c|lb,pg|Dumbbells trace the front of the thighs, flat back.",
+"Single-Leg Romanian Deadlift|db|2|c|lb,pg|Reach the back leg long, keep the hips square.",
 "Good Morning|bb|2|c|lb|Hinge with the bar on your back until the hamstrings stretch.",
 "Lying Leg Curl|mc|1|||Hips pinned to the pad, curl and squeeze.",
 "Seated Leg Curl|mc|1|||Lean forward slightly for a bigger stretch.",
@@ -1408,6 +1410,7 @@ function build(a){
   }
   const blockTime=b=>{const sets=b.items[0].sets;const rest=Math.max(...b.items.map(i=>i.rest));return (sets*(45*b.items.length+rest))/60+1.5;};
 
+  let overT=0;
   const out=keys.map((k,di)=>{
     const t=TEMPL[k];const slots=t.s.map(s=>[s[0],s[1],false]);
     const extra=[...prio];if(emph[0]&&!prio.includes(emph[0]))extra.push(emph[0]);
@@ -1465,7 +1468,7 @@ function build(a){
       blocks=nb;
     }
     // fit to time
-    const budget=liftMin-7;let used=0;const keep=new Set();
+    const budget=liftMin-7;let used=0;const keep=new Set();const minB=budget<18?1:budget<30?2:3;
     const seenP=new Set();
     let pullKept=!post.has('round');
     const mustF=blocks.map(b=>b.items.some(x=>{
@@ -1474,13 +1477,17 @@ function build(a){
       if(x.prio&&!seenP.has(x.e.g)&&seenP.size<2){seenP.add(x.e.g);return true;}
       return false;}));
     blocks.forEach((b,i)=>{if(mustF[i]){keep.add(i);used+=blockTime(b);}});
-    blocks.forEach((b,i)=>{if(keep.has(i))return;const bt2=blockTime(b);if(used+bt2<=budget||keep.size<3){keep.add(i);used+=bt2;}});
+    blocks.forEach((b,i)=>{if(keep.has(i))return;const bt2=blockTime(b);if(used+bt2<=budget||keep.size<minB){keep.add(i);used+=bt2;}});
     const kept=blocks.filter((b,i)=>keep.has(i));
     // still over time: shave sets from the biggest non-main blocks
     for(let guard=0;used>budget+2&&guard<30;guard++){
-      const cand=kept.filter(b=>!b.items.some(x=>x.main)&&b.items[0].sets>2).sort((x,y)=>y.items[0].sets-x.items[0].sets)[0];
+      const cand=kept.filter(b=>!b.items.some(x=>x.main)&&b.items[0].sets>2).sort((x,y)=>y.items[0].sets-x.items[0].sets)[0]
+        ||kept.filter(b=>!b.items.some(x=>x.pyr)&&b.items[0].sets>2).sort((x,y)=>y.items[0].sets-x.items[0].sets)[0];   // then the main lift, down to 2 sets
       if(!cand)break;const before=blockTime(cand);cand.items.forEach(x=>x.sets-=1);used-=before-blockTime(cand);
     }
+    // short on time: shorter rests (still enough for quality sets)
+    if(used>budget+2)kept.forEach(b=>{const before=blockTime(b);b.items.forEach(x=>{x.rest=Math.min(x.rest,x.kind==='c'?120:60);});used-=before-blockTime(b);});
+    overT=Math.max(overT,used-budget);
     // leftover time: add a set to compounds
     for(const b of kept){if(budget-used<4)break;if(b.type==='single'&&b.items[0].kind==='c'){b.items[0].sets+=1;used+=(45+b.items[0].rest)/60;}}
     const flat=kept.flatMap(b=>b.items);
@@ -1532,6 +1539,7 @@ function build(a){
     const dayNote=a.partner==='partner'?'Alternate sets with your partner: their set is your rest.':a.partner==='spotter'?'Warm up together; the heavy lifts are where your spotter earns their keep.':null;
     return {name:t.n,primer,blocks:kept,minutes:Math.round(used+7+(cardioTxt?cardioPer:0)),cardio:cardioTxt,note:dayNote};
   });
+  if(overT>5)strAdj.push(`<b>Short sessions:</b> about ${Math.round(liftMin)} minutes a day is tight for this goal, so a few sessions run about ${Math.round(overT)} minutes over. Fewer, longer sessions (for example ${Math.max(2,Math.min(4,Math.round(a.hours*60/45)))} × ${Math.round(a.hours*60/Math.max(2,Math.min(4,Math.round(a.hours*60/45))))} minutes) would fit everything.`);
   // recovery guard: spare session time is filled with extra sets above, so cap the result. No muscle goes past
   // about 10 hard sets in one session, or past the weekly ceiling (20; 14 when new or returning; lower after 45 or in pregnancy).
   {let cap=20;if(a.exp==='new'||['break','stalled','first'].includes(a.history))cap=14;if(+a.age>=45)cap-=2;if(preg||postp)cap=Math.min(cap,12);
@@ -2993,6 +3001,22 @@ function coachSug(key){const [mi,i]=String(key).split('|').map(Number);const m=(
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.coachday){const x=coachSug(t.dataset.coachday);if(!x)return;x.day=t.value==='s'?'s':+t.value;x.at=null;try{save();}catch(e){}renderBuildTab();}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='coachForm'){ev.preventDefault();const t=$('#coachTxt');coachAsk(t.value);const t2=$('#coachTxt');if(t2)t2.focus();}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='coachTxt'&&ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('#coachForm').requestSubmit();}});
+// Build tab: warn when a hand-built day or week asks more of a muscle than it can recover from
+function bLoadWarn(days,di,isDay){
+  const d=days[di];if(!d||!d.items.length)return '';
+  const ex=coachExtra(),v=coachVol(d.items,ex),nm=g=>GROUPS[g].n.toLowerCase(),L=[];
+  const sess=Object.keys(v).filter(g=>v[g]>10.5).sort((a,b)=>v[b]-v[a]);
+  if(sess.length)L.push(`<b>A lot for one session:</b> about ${sess.map(g=>Math.round(v[g])+' hard sets of '+nm(g)).join(', ')}. Past about 10 per muscle in one session, extra sets mostly add fatigue and joint stress. Move some to another day.`);
+  if(!isDay){
+    const {cap,why}=coachCap(S.coach&&S.coach.mods),w=coachVol(days.flatMap(y=>y.items),ex);
+    const over=Object.keys(w).filter(g=>w[g]>cap+.5&&v[g]>0).sort((a,b)=>w[b]-w[a]);
+    if(over.length)L.push(`<b>Over the weekly limit:</b> ${over.map(g=>nm(g)+' at about '+Math.round(w[g])).join(', ')} hard sets a week, past the ${cap} or so you can recover from${why.length?` (${why.join(', ')})`:''}. Trim a few sets.`);
+    const adj=Object.keys(GROUPS).filter(g=>coachHardOn(d.items,g,ex)&&coachNb(di,days.length).some(j=>coachHardOn(days[j].items,g,ex)));
+    if(adj.length)L.push(`<b>Back to back:</b> ${adj.map(nm).join(', ')} ${adj.length>1?'are':'is'} also trained hard the day before or after. Leave about 48 hours between hard sessions for the same muscle.`);
+  }
+  if(L.length&&ex)L.push(`Checked at this program's peak week, when each exercise has ${ex} more set${ex>1?'s':''}.`);
+  return L.length?`<div class="bwarn" role="status">${L.map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+}
 
 function renderBuildTab(){
   const el=$('#tabBuild');const L=builds();const b=curBuild();
@@ -3074,6 +3098,7 @@ function renderBuildTab(){
     <div class="day-h">${isDay?`<h3>Workout</h3>`:`<div class="field" style="flex:1;min-width:0"><label for="bName">Day ${S.bDay+1} name</label><input id="bName" data-bname="1" value="${esc(d.name||'')}" maxlength="40" placeholder="e.g. Arms"></div>`}${its.length?`<span>≈ ${mins} min</span>`:''}${isDay?'':`<button class="ib trash" data-bdeld="1" aria-label="Remove ${esc(d.name||'this day')}" title="Remove day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`}</div>
     ${!isDay&&S.bConfirmDel?`<div class="delbar" role="alert"><span>Remove <b>${esc(d.name||'this day')}</b>${d.items.length?` and its ${d.items.length} exercise${d.items.length===1?'':'s'}`:''}?</span><button class="chip sm del" data-bdelyes="1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg> Remove</button><button class="chip sm" data-bdelno="1">Keep</button></div>`:''}
     ${its.length?`<div class="bday-map">${bodyPair(dv.eff,8)}<p class="bnote" style="margin:0">${(()=>{const hit=Object.keys(GROUPS).filter(g=>dv.d[g]>0).map(g=>GROUPS[g].n);const sec=Object.keys(GROUPS).filter(g=>dv.d[g]===0&&dv.ind[g]>0).map(g=>GROUPS[g].n);return `<b>Trains:</b> ${hit.join(', ')||'nothing yet'}${sec.length?`. <b>Also works:</b> ${sec.join(', ')}`:''}.`;})()}</p></div>`:''}
+    ${its.length?bLoadWarn(days,S.bDay,isDay):''}
     ${its.length?`<div class="blist">${d.items.map((x,i)=>{const e=findEx(x.g,x.n);if(!e)return '';const ssPrev=i>0&&d.items[i-1].ss;return `<div class="bit${x.ss||ssPrev?' ss':''}">
       <div class="bit-top"><div class="bit-name">${ssPrev?'<em>then</em>':''}${esc(e.name)}<small>${GROUPS[e.g].n} · ${EQ[e.eq]}${e.c?' · compound':''}${fits(e,C)?'':` · <span style="color:var(--red)">${!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'outside your usual picks'}</span>`}</small></div>
         <div class="bit-move"><button class="ib" data-bup="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button class="ib" data-bdown="${i}" aria-label="Move down" ${i===d.items.length-1?'disabled':''}>↓</button><button class="ib" data-bdel="${i}" aria-label="Remove ${esc(e.name)}">✕</button></div></div>
