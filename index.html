@@ -1062,6 +1062,21 @@ function rgFront(J,P,hi){
   o+=rgCirc(J.sh,4.8,c('delt'))+rgCirc(J.sh2,4.8,c('delt'));
   return o;
 }
+// ---- lying on a bench, seen from the head end (where a spotter stands) ----
+// the torso is seen end-on: back and lats underneath, chest on top, knees beyond, head nearest you
+function rgEnd(J,P,hi){
+  const c=k=>hi[k]===1?'mx-m mx-hi':hi[k]===2?'mx-m mx-hi2':'mx-m',B='mx-j',x=J.hc[0],y=J.hc[1];
+  let o='';
+  o+=rgCirc([x-4.6,y-12.5],3.4,'mx-m mx-far')+rgCirc([x+4.6,y-12.5],3.4,'mx-m mx-far');              // knees, bent, beyond the chest
+  o+=`<ellipse cx="${f2(x)}" cy="${f2(y+.6)}" rx="11.6" ry="6.4" class="${c('back')}"/>`;
+  o+=`<ellipse cx="${f2(x)}" cy="${f2(y-2.4)}" rx="9" ry="3.6" class="${c('abs')}"/>`;
+  o+=`<ellipse cx="${f2(x-4.5)}" cy="${f2(y-3.4)}" rx="5.4" ry="3.6" class="${c('pec')}"/><ellipse cx="${f2(x+4.5)}" cy="${f2(y-3.4)}" rx="5.4" ry="3.6" class="${c('pec')}"/>`;
+  const arm=(sh,el,wr,hn)=>rgCap(sh,el,3.4,2.5,c('ua'),0)+rgCap(el,wr,2.9,1.8,c('fa'),0)+rgCirc(el,2.2,B)+rgCirc(hn,2.6,B);
+  o+=arm(J.sh,J.el,J.wr,J.hn)+arm(J.sh2,J.el2,J.wr2,J.hn2);
+  o+=rgCirc(J.sh,4.8,c('delt'))+rgCirc(J.sh2,4.8,c('delt'));
+  o+=`<ellipse cx="${f2(x)}" cy="${f2(y+1.6)}" rx="5.4" ry="5.6" class="mx-hd"/>`;                     // back of the head, nearest you
+  return o;
+}
 // ---- equipment ----
 // world-space shapes; a prop with at:'hn' (or 'hn2', 'mid') rides along with the hand
 function rgProp(p,J){
@@ -1189,15 +1204,15 @@ ex('EZ-Bar Skull Crusher',{k:[{t:-90,n:-90,ua:192,fa:188,th:82,sk:-10,at:{hp:[60
 
 // ================= CHEST =================
 const benchS={t:-90,n:-90,ua:180,fa:180,th:82,sk:-10,at:{hp:[60,68.5]}},benchE={t:-90,n:-90,ua:34,fa:176,th:82,sk:-10,at:{hp:[60,68.5]}};
-ex('Barbell Bench Press|Close-Grip Bench Press',{k:[benchS,benchE],p:[...bench(18,75,48),BAR()],feet:{an:[77,AY],an2:[77,AY]}});
-ex('Dumbbell Bench Press',{k:[benchS,P(benchE,{ua:20})],p:[...bench(18,75,48),DBE('hn2',3.6),DBE('hn',3.6)],feet:{an:[77,AY],an2:[77,AY]}});
+ex('Barbell Bench Press|Close-Grip Bench Press',{k:[benchS,benchE],p:[...bench(18,75,48),BAR()],feet:{an:[77,AY],an2:[77,AY]},lin:['hn','hn2']});
+ex('Dumbbell Bench Press',{k:[benchS,P(benchE,{ua:20})],p:[...bench(18,75,48),DBE('hn2',3.6),DBE('hn',3.6)],feet:{an:[77,AY],an2:[77,AY]},lin:['hn','hn2']});
 const incS={t:-52,n:-40,ua:178,fa:180,th:80,sk:-14,at:{hp:[54,69]}},incE={t:-52,n:-40,ua:-8,fa:176,th:80,sk:-14,at:{hp:[54,69]}};
-ex('Incline Barbell Press',{k:[incS,incE],p:[...incline(50,73.5,32,48,13),BAR()],feet:{an:[73,AY],an2:[73,AY]}});
-ex('Incline Dumbbell Press',{k:[incS,P(incE,{ua:-18})],p:[...incline(50,73.5,32,48,13),DBE('hn2',3.6),DBE('hn',3.6)],feet:{an:[73,AY],an2:[73,AY]}});
-ex('Machine Chest Press',{k:[{t:-6,n:-4,ua:-62,fa:92,th:84,sk:-12,at:{hp:[40,69]}},{t:-6,n:-4,ua:86,fa:88,th:84,sk:-12,at:{hp:[40,69]}}],p:[...stool(32,73.5,14,32),{k:'rect',x:70,y:30,w:3.4,h:63,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]}});
+ex('Incline Barbell Press',{k:[incS,incE],p:[...incline(50,73.5,32,48,13),BAR()],feet:{an:[73,AY],an2:[73,AY]},lin:['hn','hn2']});
+ex('Incline Dumbbell Press',{k:[incS,P(incE,{ua:-18})],p:[...incline(50,73.5,32,48,13),DBE('hn2',3.6),DBE('hn',3.6)],feet:{an:[73,AY],an2:[73,AY]},lin:['hn','hn2']});
+ex('Machine Chest Press',{k:[{t:-6,n:-4,ua:-62,fa:92,th:84,sk:-12,at:{hp:[40,69]}},{t:-6,n:-4,ua:86,fa:88,th:84,sk:-12,at:{hp:[40,69]}}],p:[...stool(32,73.5,14,32),{k:'rect',x:70,y:30,w:3.4,h:63,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]},lin:['hn','hn2']});
 const standPress=[P(ST,{t:8,ua:-66,fa:90,th:12,sk:-2,th2:-10,sk2:-14}),P(ST,{t:8,ua:84,fa:88,th:12,sk:-2,th2:-10,sk2:-14})];
-ex('Band Chest Press',{k:standPress,p:[{k:'rect',x:16,y:20,w:3,h:73,rx:1},BAND(19,34),DBE('hn',1.8)],pin:['an','an2']});
-ex('Standing Cable Chest Press',{k:standPress,p:[...tower(18,8),pulley(18,34),CAB(18,34),DBE('hn',2)],pin:['an','an2']});
+ex('Band Chest Press',{k:standPress,p:[{k:'rect',x:16,y:20,w:3,h:73,rx:1},BAND(19,34),DBE('hn',1.8)],pin:['an','an2'],lin:['hn','hn2']});
+ex('Standing Cable Chest Press',{k:standPress,p:[...tower(18,8),pulley(18,34),CAB(18,34),DBE('hn',2)],pin:['an','an2'],lin:['hn','hn2']});
 const puS={t:63,n:62,ua:2,fa:1,th:-63,sk:-63,ft:14,at:{to:[14,92.2]}},puE={t:80,n:78,ua:-62,fa:8,th:-80,sk:-80,ft:14,at:{to:[14,92.2]}};
 ex('Push-Up|Diamond Push-Up',{k:[puS,puE],p:[],hands:'start',pin:['an','an2']});
 ex('Pike Push-Up',{k:[{t:130,n:146,ua:50,fa:50,th:-30,sk:-30,ft:30,at:{to:[16,92.2]}},{t:146,n:166,ua:-26,fa:34,th:-34,sk:-34,ft:30,at:{to:[16,92.2]}}],p:[],hands:'start',pin:['an','an2']});
@@ -1206,15 +1221,15 @@ ex('Dip Machine',{k:[{t:8,n:6,ua:-48,fa:34,th:84,sk:-14,at:{hp:[44,69]}},{t:8,n:
 ex('Bench Dip',{k:[{t:4,n:4,ua:-18,fa:-12,th:72,sk:72,ft:150,at:{hn:[30,71]}},{t:10,n:8,ua:-72,fa:-14,th:62,sk:76,ft:150,at:{hn:[30,71]}}],p:[...bench(14,73.5,22)],hands:'start',feet:{an:[78,88.6],an2:[78,88.6]}});
 ex('Cable Fly',{k:[P(SF,{ua:78,fa:96,th:5,sk:5}),P(SF,{ua:-16,fa:-28,th:5,sk:5})],p:[...tower(8,4),...tower(81,4),pulley(8,8),pulley(81,8),CAB(8,8,'hn'),CAB(81,8,'hn2'),DBE('hn',1.8),DBE('hn2',1.8)],pin:['an','an2']});
 ex('Pec Deck',{k:[P(SEATF,{ua:88,fa:178,uaS:1}),P(SEATF,{ua:88,fa:196,uaS:.32})],p:[{k:'rect',x:39,y:31,w:11.6,h:42,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},{k:'jpad',a:'el',b:'wr',off:-3,e0:2,e1:1,r:2},{k:'jpad',a:'el2',b:'wr2',off:-3,e0:2,e1:1,r:2}],pin:['an','an2']});
-ex('Dumbbell Fly',{k:[{t:-90,n:-90,ua:180,fa:180,th:82,sk:-10,at:{hp:[60,68.5]}},{t:-90,n:-90,ua:12,fa:6,uaS:.5,faS:.55,th:82,sk:-10,at:{hp:[60,68.5]}}],p:[...bench(18,75,48),DBE('hn2',3.6),DBE('hn',3.6)],feet:{an:[77,AY],an2:[77,AY]}});
+ex('Dumbbell Fly',{k:[{f:1,eo:1,tS:.001,ua:172,fa:186,th:0,sk:0,at:{hc:[50,60]}},{f:1,eo:1,tS:.001,ua:84,fa:80,th:0,sk:0,at:{hc:[50,60]}}],p:[{k:'rect',x:44,y:66.6,w:12,h:3.6,rx:1},{k:'rect',x:48.7,y:70.2,w:2.6,h:22.8,rx:.6},{k:'rect',x:42,y:91.6,w:16,h:1.4,rx:.6},DBE('hn',3.6),DBE('hn2',3.6)]});
 
 // ================= SHOULDERS =================
-ex('Overhead Barbell Press',{k:[P(ST,{ua:30,fa:172,n:-4}),P(ST,{ua:177,fa:180,n:2})],p:[BAR()],pin:['an','an2']});
+ex('Overhead Barbell Press',{k:[P(ST,{ua:30,fa:172,n:-4}),P(ST,{ua:177,fa:180,n:2})],p:[BAR()],pin:['an','an2'],lin:['hn','hn2']});
 const shpS=P(SEATF,{ua:96,fa:180}),shpE=P(SEATF,{ua:166,fa:176});
-ex('Seated Dumbbell Press',{k:[shpS,shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBL('hn'),DBL('hn2')],pin:['an','an2']});
-ex('Machine Shoulder Press',{k:[shpS,shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBE('hn',2.2),DBE('hn2',2.2)],pin:['an','an2']});
-ex('Arnold Press',{k:[P(SEATF,{ua:22,uaS:.5,fa:184}),shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBE('hn'),DBE('hn2')],pin:['an','an2']});
-ex('Kettlebell Push Press',{k:[P(SF,{ua:24,uaS:.55,fa:182,th:5,sk:5}),P(SF,{ua:172,fa:178,th:5,sk:5})],p:[KB('hn',false),KB('hn2',false)],pin:['an','an2']});
+ex('Seated Dumbbell Press',{k:[shpS,shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBL('hn'),DBL('hn2')],pin:['an','an2'],lin:['hn','hn2']});
+ex('Machine Shoulder Press',{k:[shpS,shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBE('hn',2.2),DBE('hn2',2.2)],pin:['an','an2'],lin:['hn','hn2']});
+ex('Arnold Press',{k:[P(SEATF,{ua:22,uaS:.5,fa:184}),shpE],p:[{k:'rect',x:39,y:26,w:11.6,h:46,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBE('hn'),DBE('hn2')],pin:['an','an2'],lin:['hn','hn2']});
+ex('Kettlebell Push Press',{k:[P(SF,{ua:24,uaS:.55,fa:182,th:5,sk:5}),P(SF,{ua:172,fa:178,th:5,sk:5})],p:[KB('hn',false),KB('hn2',false)],pin:['an','an2'],lin:['hn','hn2']});
 ex('Lateral Raise',{k:[P(SF,{ua:8,fa:8}),P(SF,{ua:86,fa:92})],p:[DBE('hn'),DBE('hn2')],pin:['an','an2']});
 ex('Cable Lateral Raise',{k:[P(SF,{ua:8,fa:8,ua2:-8,fa2:-10}),P(SF,{ua:8,fa:8,ua2:84,fa2:90})],p:[...tower(10,30),pulley(10,88),CAB(10,88,'hn2'),DBE('hn2',1.8)],pin:['an','an2']});
 ex('Prone Y-Raise',{k:[{t:56,n:52,ua:2,fa:2,th:-10,sk:-8,ft:60,at:{hp:[38,55]}},{t:56,n:58,ua:146,fa:148,th:-10,sk:-8,ft:60,at:{hp:[38,55]}}],p:[{k:'poly',pts:[[30,62],[62,38],[64.6,40.4],[33,64.6]]},{k:'rect',x:46,y:52,w:2.6,h:41,rx:.6},{k:'rect',x:31,y:63,w:2.6,h:30,rx:.6},DBE('hn',2.6)],feet:{an:[30,AY],an2:[30,AY]}});
@@ -1231,8 +1246,8 @@ ex('Chin-Up',{k:[P(pullS,{ua:172,fa:176,at:{hn:[40,8]}}),P(pullE,{ua:18,uaS:.62,
 ex('Band-Assisted Pull-Up',{k:[pullS,pullE],p:[{k:'rod',x:14,y:8,x2:86,y2:8},{k:'band',x:50,y:8,to:'kn'},{k:'band',x:50,y:8,to:'kn2'}],pin:['wr','wr2']});
 ex('Dead Hang',{k:[pullS],p:[{k:'rod',x:14,y:8,x2:86,y2:8}],hold:1});
 const latS={f:1,ua:160,fa:166,th:14,sk:4,thS:.32,skS:.95,at:{hp:[44.8,66]}},latE=P(latS,{ua:52,fa:176});
-ex('Lat Pulldown',{k:[latS,latE],p:[{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},{k:'rect',x:35,y:56,w:20,h:3,rx:1.4,over:true},{k:'cable',x:50,y:-30,to:'mid'},{k:'latbar',at:'mid',half:22}],pin:['an','an2']});
-ex('Neutral-Grip Pulldown',{k:[P(latS,{ua:176,fa:178}),P(latS,{ua:18,fa:166})],p:[{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},{k:'rect',x:35,y:56,w:20,h:3,rx:1.4,over:true},{k:'cable',x:50,y:-30,to:'mid'},{k:'dbend',at:'mid',r:2.2}],pin:['an','an2']});
+ex('Lat Pulldown',{k:[latS,latE],p:[{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},{k:'rect',x:35,y:56,w:20,h:3,rx:1.4,over:true},{k:'cable',x:50,y:-30,to:'mid'},{k:'latbar',at:'mid',half:22}],pin:['an','an2'],lin:['hn','hn2']});
+ex('Neutral-Grip Pulldown',{k:[P(latS,{ua:176,fa:178}),P(latS,{ua:18,fa:166})],p:[{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},{k:'rect',x:35,y:56,w:20,h:3,rx:1.4,over:true},{k:'cable',x:50,y:-30,to:'mid'},{k:'dbend',at:'mid',r:2.2}],pin:['an','an2'],lin:['hn','hn2']});
 const rowS=P(ST,{t:64,n:50,ua:0,fa:0,th:22,sk:-14}),rowE=P(ST,{t:64,n:50,ua:-62,fa:10,th:22,sk:-14});
 ex('Barbell Bent-Over Row',{k:[rowS,rowE],p:[BAR()],pin:['an','an2']});
 ex('T-Bar Row',{k:[P(rowS,{t:52}),P(rowE,{t:52,ua:-52})],p:[{k:'rodTo',x:6,y:91,to:'hn'},BAR()],pin:['an','an2']});
@@ -1259,8 +1274,8 @@ ex('Goblet Squat',{k:[gobS,gobE],p:[{k:'db',at:'sh',dx:7.4,dy:5,a:90,len:3.6}],p
 ex('Kettlebell Goblet Squat',{k:[gobS,gobE],p:[{k:'kb',at:'sh',dx:7.4,dy:4,down:true}],pin:['an','an2'],grip:[{h:'hn',to:'sh',dx:6.8,dy:3,eh:[0,1]},{h:'hn2',to:'sh',dx:6.8,dy:3,eh:[0,1]}]});
 ex('Cable Goblet Squat',{k:[gobS,gobE],p:[...tower(84,40),pulley(84,88),CAB(84,88,'hn'),DBE('hn',2)],pin:['an','an2'],grip:[{h:'hn',to:'sh',dx:6.6,dy:3,eh:[0,1]},{h:'hn2',to:'sh',dx:6.6,dy:3,eh:[0,1]}]});
 ex('Sumo Goblet Squat',{k:[{f:1,ua:-10,fa:-10,th:20,sk:20,at:{an:[44,AY]}},{f:1,ua:-10,fa:-10,th:62,thS:.9,sk:8,at:{an:[44,AY]}}],p:[{k:'db',at:'mid',dy:2,a:90,len:3.4}],pin:['an','an2'],grip:[]});
-ex('Hack Squat',{k:[P(ST,{t:-30,n:-18,th:4,sk:4,ua:-30,fa:150}),P(ST,{t:-30,n:-18,th:98,sk:-22,ua:-30,fa:150})],p:[{k:'jpad',a:'hp',b:'nk',off:-7.4,e0:4,e1:-1,r:2.6},{k:'plat',x:52,y:91,a:-12,len:20}],pin:['an','an2']});
-ex('Leg Press',{k:[{t:-58,n:-44,ua:20,fa:60,th:132,sk:128,ft:220,at:{hp:[30,72]}},{t:-58,n:-44,ua:20,fa:60,th:170,sk:100,ft:190,at:{hp:[30,72]}}],p:[{k:'poly',pts:[[6,58],[34,80],[31,83],[3,61]]},{k:'rect',x:18,y:80,w:3,h:13,rx:.6},{k:'plat',at:'to',dx:-2,dy:1,a:-48,len:20}]});
+ex('Hack Squat',{k:[P(ST,{t:-30,n:-18,th:4,sk:4,ua:-30,fa:150}),P(ST,{t:-30,n:-18,th:98,sk:-22,ua:-30,fa:150})],p:[{k:'jpad',a:'hp',b:'nk',off:-7.4,e0:4,e1:-1,r:2.6},{k:'plat',x:52,y:91,a:-12,len:20}],pin:['an','an2'],lin:['an','an2']});
+ex('Leg Press',{k:[{t:-58,n:-44,ua:20,fa:60,th:132,sk:128,ft:220,at:{hp:[30,72]}},{t:-58,n:-44,ua:20,fa:60,th:174,sk:80,ft:172,at:{hp:[30,72]}}],p:[{k:'poly',pts:[[6,58],[34,80],[31,83],[3,61]]},{k:'rect',x:18,y:80,w:3,h:13,rx:.6},{k:'plat',at:'to',dx:-2,dy:1,a:-48,len:20}],lin:['an','an2']});
 ex('Leg Press Calf Press',{k:[{t:-58,n:-44,ua:20,fa:60,th:132,sk:132,ft:224,at:{hp:[30,72]}},{t:-58,n:-44,ua:20,fa:60,th:132,sk:132,ft:170,at:{hp:[30,72]}}],p:[{k:'poly',pts:[[6,58],[34,80],[31,83],[3,61]]},{k:'rect',x:18,y:80,w:3,h:13,rx:.6}]});
 ex('Sissy Squat',{k:[P(ST,{ua:60,fa:76}),P(ST,{t:-34,n:-20,th:78,sk:-52,ft:40,ua:72,fa:80})],p:[{k:'rect',x:72,y:20,w:3,h:73,rx:1}],pin:['an','an2']});
 const splitF={an:[60,AY],an2:[30,AY-1.4]};
@@ -1346,7 +1361,7 @@ ex('Jump Rope',{k:[{f:1,ua:22,fa:58,th:3,sk:2,at:{an:[44,AY]}},{f:1,ua:22,fa:58,
 // ================= SINGLE-LEG =================
 // the working leg is the near one; the resting leg sits behind it
 const lpE=EXM['Leg Press'];
-ex('Single-Leg Leg Press',{k:[P(lpE.k[0],{th2:128,sk2:8,ft2:100}),P(lpE.k[1],{th2:128,sk2:8,ft2:100})],p:lpE.p});
+ex('Single-Leg Leg Press',{k:[P(lpE.k[0],{th2:128,sk2:8,ft2:100}),P(lpE.k[1],{th2:128,sk2:8,ft2:100})],p:lpE.p,lin:['an']});
 const leE=EXM['Leg Extension'];
 ex('Single-Leg Leg Extension',{k:[P(leE.k[0],{th2:86,sk2:-6,ft2:90}),P(leE.k[1],{th2:86,sk2:-6,ft2:90})],p:leE.p});
 const llcE=EXM['Lying Leg Curl'];
@@ -1357,13 +1372,14 @@ ex('Dumbbell Reverse Lunge',{k:[P(ST,{}),P(ST,{t:6,th:86,sk:-8,th2:-6,sk2:-86,ft
 ex('Box Pistol Squat',{k:[P(ST,{th2:16,sk2:8,ft2:100,ua:82,fa:86}),P(ST,{t:40,n:24,th:98,sk:-30,th2:80,sk2:82,ft2:170,ua:84,fa:88})],p:[...box(25,74,14)],pin:['an']});
 
 // ---- frames ----
-function exPoses(name){const M=EXM[name];if(!M._A){M._A=exPlace(M.k[0]);M._B=exPlace(M.k[1]||M.k[0]);M._J0=(M._A.f?rgJointsF:rgJoints)(M._A);}return M;}
+function exPoses(name){const M=exPoses0(name);if(M.k[0].eo){M._A.eo=1;M._B.eo=1;}return M;}
+function exPoses0(name){const M=EXM[name];if(!M._A){M._A=exPlace(M.k[0]);M._B=exPlace(M.k[1]||M.k[0]);M._J0=(M._A.f?rgJointsF:rgJoints)(M._A);}return M;}
 // bend a two-joint limb so its tip lands on a target, keeping the knee/elbow on the side it was bending to
 function exReach(J,root,mid,end,tip,target,l1,l2,hint){
   const [m,e]=rgIK(J[root],target,l1,l2,hint||J[mid]);const dx=e[0]-J[end][0],dy=e[1]-J[end][1];J[mid]=m;J[end]=e;if(tip&&J[tip])J[tip]=[J[tip][0]+dx,J[tip][1]+dy];
 }
 function exJoints(name,t){
-  const M=exPoses(name),Q=rgBlend(M._A,M._B,t),J=(Q.f?rgJointsF:rgJoints)(Q),F=!!Q.f;
+  const M=exPoses(name),Q=rgBlend(M._A,M._B,t),J=(Q.f?rgJointsF:rgJoints)(Q),F=!!Q.f;if(M._A.eo)Q.eo=1;
   rgPin(J,M._J0,M.pin);
   const legRoot=s=>F?'hp'+s:'hp',armRoot=s=>F?'sh'+s:'sh';
   // ankles on fixed points
@@ -1373,6 +1389,8 @@ function exJoints(name,t){
   const reachHand=(s,tg,hint)=>{const L2=RG.fa+RG.hand*.8,[m,e]=rgIK(J[armRoot(s)],tg,RG.ua,L2,hint||J['el'+s]);J['el'+s]=m;J['hn'+s]=e;const d=[e[0]-m[0],e[1]-m[1]],l=Math.hypot(d[0],d[1])||1;J['wr'+s]=[m[0]+d[0]/l*RG.fa,m[1]+d[1]/l*RG.fa];};
   if(handT)for(const [k,tg] of Object.entries(handT))if(tg)reachHand(k.slice(2),tg);
   if(M.handsY)for(const s of ['','2'])reachHand(s,[J['hn'+s][0],M.handsY]);
+  if(M.lin){if(!M._JB)M._JB=(M._B.f?rgJointsF:rgJoints)(M._B);const A0=M._J0,B0=M._JB,L=(k)=>[A0[k][0]+(B0[k][0]-A0[k][0])*t,A0[k][1]+(B0[k][1]-A0[k][1])*t];
+    for(const k of M.lin){if(!A0[k]||!B0[k])continue;const s=k.slice(2);if(k.startsWith('hn'))reachHand(s,L(k));else if(k.startsWith('an'))exReach(J,legRoot(s),'kn'+s,'an'+s,'to'+s,L(k),RG.th,RG.sh);}}
   // hands holding onto the body
   for(const g of M.grip||[]){const s=g.h.slice(2),b=J[g.to];if(!b)continue;const tg=[b[0]+(g.dx||0),b[1]+(g.dy||0)],r=J[armRoot(s)];
     const hint=g.eh?[(r[0]+tg[0])/2+g.eh[0]*8,(r[1]+tg[1])/2+g.eh[1]*8]:null;reachHand(s,tg,hint);}
@@ -1387,7 +1405,7 @@ function exProps(M,J,t){
 function exDraw(name,t,hi){
   const M=EXM[name],{J,Q}=exJoints(name,t);hi=hi||{};
   const props=exProps(M,J,t),front=p=>p.at||p.k==='cable'||p.k==='band'||p.k==='rope'||p.over;
-  return props.filter(p=>!front(p)).map(p=>rgProp(p,J)).join('')+(Q.f?rgFront(J,Q,hi):rgSide(J,Q,hi))+props.filter(front).map(p=>rgProp(p,J)).join('');
+  return props.filter(p=>!front(p)).map(p=>rgProp(p,J)).join('')+(Q.eo?rgEnd(J,Q,hi):Q.f?rgFront(J,Q,hi):rgSide(J,Q,hi))+props.filter(front).map(p=>rgProp(p,J)).join('');
 }
 // frame the move around everything it touches through the rep, square, floor along the bottom
 function exBox(name){
