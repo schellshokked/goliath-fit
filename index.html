@@ -534,8 +534,9 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .csug{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cs{display:grid;gap:8px;padding:10px 12px}
 .cs + .cs{border-top:1px solid var(--line)}
-.cs-row{display:flex;align-items:center;gap:8px}
-.cs-row > span{flex:1;min-width:0}
+.cs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cs-day{font:inherit;font-size:12.5px;padding:6px 8px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;max-width:9.5em}
+.cs-row > span{flex:1 1 170px;min-width:0}
 .cs-row b{display:block;font-size:14.5px}
 .cs-row small{display:block;font-size:12px;color:var(--muted)}
 .cs-row .pk-how{margin:0}
@@ -2740,6 +2741,7 @@ function coachLoad(where){
   if(hard){cap-=3;L.notes.push('Your last workouts were rated hard, so each suggestion is a set lighter and the weekly ceiling is lower. A lighter week often brings strength back faster than pushing through.');}
   if(wk.length>=6)L.notes.push(`You've trained ${wk.length} times in the last 7 days. Take at least one full rest day before adding more work.`);
   L.cap=cap;L.capWhy=why;L.hard=hard;
+  L.spread=!!(b&&b.kind!=='day'&&days.length>1);L.days=days;
   L.sessCap=Math.round(Math.min(105,Math.max(45,(A.days&&A.hours?A.hours/A.days*60:60)+15)));
   L.mins=b&&L.dayItems.length?dayMins(daysToBlocks({items:L.dayItems},x=>x)):0;
   return L;
@@ -2765,13 +2767,13 @@ function coachPick(goals,m,skip,load){
       let sets=d[0]-(load&&load.hard?1:0);
       if(load){
         // how many sets this muscle can still take this week and in this session
-        const wkRoom=load.week?Math.floor(load.cap-(load.week[e.g]||0)):99,dayRoom=Math.floor(10-(load.day[e.g]||0));
+        const wkRoom=load.week?Math.floor(load.cap-(load.week[e.g]||0)):99,dayRoom=load.spread?99:Math.floor(10-(load.day[e.g]||0));
         const room=Math.min(wkRoom,dayRoom);
         if(room<2){(load.cut=load.cut||{})[e.g]=wkRoom<dayRoom?'week':'day';used.add(e.name);continue;}
         if(sets>room){(load.trim=load.trim||{})[e.g]=wkRoom<dayRoom?'week':'day';sets=room;}
         // stop before the session runs long
         const probe=load.dayItems.concat(out.map(x=>({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest})),[{n:e.name,g:e.g,sets,reps:d[1],rest:d[2]}]);
-        if(load.dayItems.length+out.length>=2&&dayMins(daysToBlocks({items:probe},x=>x))>load.sessCap){load.full=true;break;}
+        if(!load.spread&&load.dayItems.length+out.length>=2&&dayMins(daysToBlocks({items:probe},x=>x))>load.sessCap){load.full=true;break;}
         if(load.week)load.week[e.g]=(load.week[e.g]||0)+sets;load.day[e.g]=(load.day[e.g]||0)+sets;
         if(e.c)for(const [g2,w] of Object.entries(SEC[e.g]||{})){if(load.week)load.week[g2]=(load.week[g2]||0)+sets*w*.5;load.day[g2]=(load.day[g2]||0)+sets*w*.5;}
       }
@@ -2780,6 +2782,48 @@ function coachPick(goals,m,skip,load){
     }
   }
   return out;
+}
+// ---- spread suggestions over the days of a week ----
+// Each move goes to the day where it fits best: alongside related muscles (push, pull, legs), on a day that
+// doesn't already hit that muscle hard, not next to another hard day for it, and without pushing the session long.
+const FAM={chest:'push',shoulders:'push',triceps:'push',lats:'pull',upperback:'pull',biceps:'pull',traps:'pull',forearms:'pull',quads:'legs',glutes:'legs',hamstrings:'legs',adductors:'legs',calves:'legs',lowerback:'legs',abs:'core',obliques:'core'};
+const FAM_N={push:'Push',pull:'Pull',legs:'Legs',core:'Core'};
+function coachVol(items){const L=items.map(x=>({e:findEx(x.g,x.n),sets:+x.sets||3})).filter(o=>o.e);const v=volFromItems(L);const o={};Object.keys(GROUPS).forEach(g=>o[g]=v.d[g]+v.ind[g]*.5);return o;}
+function spreadPlan(sug,days,sessCap){
+  const n=days.length,wrap=n>=4;
+  const sim=days.map(d=>({items:d.items.map(x=>Object.assign({},x))}));sim.forEach(d=>d.vol=coachVol(d.items));
+  const order=sug.map((x,i)=>i).sort((a,b)=>{const ca=findEx(sug[a].g,sug[a].n),cb=findEx(sug[b].g,sug[b].n);return (cb&&cb.c?1:0)-(ca&&ca.c?1:0);});
+  const unplaced=[];
+  for(const k of order){
+    const x=sug[k],g=x.g,fam=FAM[g];let best=-1,bs=-1e9;
+    for(let i=0;i<n;i++){
+      const v=sim[i].vol;if((v[g]||0)+x.sets>10.5)continue;              // per-session limit for this muscle
+      const famSets=Object.keys(v).filter(h=>FAM[h]===fam).reduce((t,h)=>t+v[h],0),total=Object.values(v).reduce((t,y)=>t+y,0);
+      const share=total?famSets/total:0;
+      let sc=(total===0?1.5:4*share-(share<.25?1.5:0))-(v[g]||0)*.35-sim[i].items.length*.5;
+      if(fam==='core')sc=1-(v.abs+v.obliques)*.5-sim[i].items.length*.2;   // core work tucks in wherever there's room
+      for(const j of [i-1,i+1]){const jj=wrap?(j+n)%n:j;if(jj<0||jj>=n||jj===i)continue;if((sim[jj].vol[g]||0)>=5)sc-=2.5;}
+      const mins=dayMins(daysToBlocks({items:sim[i].items.concat([x])},y=>y));
+      if(mins>sessCap)sc-=6+(mins-sessCap)/5;
+      if(sc>bs){bs=sc;best=i;}
+    }
+    if(best>=0&&fam!=='core'){ // only spill into an unrelated day when this muscle isn't trained anywhere yet
+      const v=sim[best].vol,tot=Object.values(v).reduce((t,y)=>t+y,0),fs=Object.keys(v).filter(h=>FAM[h]===fam).reduce((t,h)=>t+v[h],0);
+      if(tot>0&&fs/tot<.25&&sim.reduce((t,d)=>t+(d.vol[g]||0),0)>=6)best=-1;}
+    if(best<0){unplaced.push(x);continue;}
+    x.day=best;const e=findEx(x.g,x.n);
+    // compound lifts go before the day's isolation work
+    const it={n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest},L=sim[best].items;
+    if(e&&e.c){const at=L.findIndex(y=>{const f=findEx(y.g,y.n);return f&&!f.c;});L.splice(at<0?L.length:at,0,it);}else L.push(it);
+    sim[best].vol=coachVol(L);
+  }
+  const over=sim.map((d,i)=>i).filter(i=>dayMins(daysToBlocks({items:sim[i].items},y=>y))>sessCap);
+  return {unplaced,over,sim};
+}
+function coachInsert(day,x){
+  if(day.items.some(y=>y.n===x.n))return false;const e=findEx(x.g,x.n),it={n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest};
+  if(e&&e.c){const at=day.items.findIndex(y=>{const f=findEx(y.g,y.n);return f&&!f.c&&!y.ss;});day.items.splice(at<0?day.items.length:at,0,it);}else day.items.push(it);
+  return true;
 }
 function coachReply(txt,where){
   const st=S.coach=S.coach||{msgs:[],mods:null,goals:[],shown:[]};
@@ -2792,7 +2836,12 @@ function coachReply(txt,where){
   if(!goals.length)return {html:`I can build around goals like these. Tell me what you want in your own words, and mention any limits like "home gym" or "knee pain".`,chips:CEX};
   const skip=more?st.shown:[];
   const load=coachLoad(where);
-  const sug=coachPick(goals,mods,skip,load);
+  const sug=coachPick(goals,mods,load.spread?skip.concat(load.days.flatMap(d=>d.items.map(x=>x.n))):skip,load);
+  let spr=null;
+  if(load.spread&&sug.length){spr=spreadPlan(sug,load.days,load.sessCap);if(spr.unplaced.length){const u=new Set(spr.unplaced.map(x=>x.n));for(let i=sug.length-1;i>=0;i--)if(u.has(sug[i].n))sug.splice(i,1);}
+    // whether a move lands next to a hard day for the same muscle, now that days are known
+    sug.forEach(x=>{const n=load.days.length,w=n>=4;x.adj=0;for(const j of [x.day-1,x.day+1]){const jj=w?(j+n)%n:j;if(jj<0||jj>=n||jj===x.day)continue;const v=coachVol(load.days[jj].items)[x.g]||0;if(v>=5)x.adj=Math.round(v);}});}
+  load.sprInfo=spr;
   const rec=coachRecovery(load,sug,where);
   st.goals=goals;st.mods=mods;st.shown=[...new Set([...(more?st.shown:[]),...sug.map(x=>x.n)])];
   const lim=[];
@@ -2815,6 +2864,11 @@ function coachRecovery(L,sug,where){
   if(cutW.length)lines.push(`Left out extra ${cutW.map(nm).join(', ')} work: this build already gives ${cutW.length>1?'them':'it'} about ${L.cap} hard sets a week, which is about what you can recover from${L.capWhy.length?` (${L.capWhy.join(', ')})`:''}.`);
   if(trW.length)lines.push(`Fewer sets for ${trW.map(nm).join(', ')} to stay under ${L.cap} hard sets a week.`);
   if(cutD.length||trD.length){const g=[...cutD,...trD].map(nm).join(' and ');lines.push(`Kept ${g} to about 10 hard sets in this session. More than that in one go mostly adds fatigue, so put extra ${g} work on another day.`);}
+  if(L.sprInfo){const S2=L.sprInfo,by={};sug.forEach(x=>{(by[x.day]=by[x.day]||[]).push(x.n);});
+    const ds=Object.keys(by).map(Number).sort((a,b)=>a-b);
+    if(ds.length)lines.push(`${ds.length===1?'All went on '+esc(L.days[ds[0]].name||'Day '+(ds[0]+1))+', the day that fits them best':'Spread over '+ds.length+' days ('+ds.map(i=>esc(L.days[i].name||'Day '+(i+1))).join(', ')+')'}: each move sits with related muscles, no muscle gets more than about 10 hard sets in one session, and no session runs much past ${L.sessCap} minutes.`);
+    if(S2.unplaced.length)lines.push(`Left out ${S2.unplaced.map(x=>esc(x.n)).join(', ')}: no day had room for ${S2.unplaced.length>1?'them':'it'} without overloading a session or landing on an unrelated day.`);
+    if(S2.over.length)lines.push(`${S2.over.map(i=>esc(L.days[i].name||'Day '+(i+1))).join(' and ')} already ${S2.over.length>1?'run':'runs'} long; consider trimming a set or two there.`);}
   if(L.full)lines.push(`Stopped at about ${L.sessCap} minutes for this session. Longer sessions tend to trade quality for fatigue; spread the rest across the week.`);
   const adj=[...new Set(sug.filter(x=>x.adj).map(x=>x.g))];
   if(adj.length)lines.push(`The day before or after this one also trains ${adj.map(nm).join(' and ')} hard. Leave about 48 hours between hard sessions for the same muscle, or move one of them.`);
@@ -2834,8 +2888,9 @@ function coachHTML(where){
       ${m.sug&&mi!==lastCo?`<p class="cs-old">Suggested: ${m.sug.map(x=>esc(x.n)).join(', ')}</p>`:''}
       ${m.sug&&mi===lastCo?`<div class="csug">${m.sug.map((x,i)=>{const has=inDay.has(x.n);const op=S.coachHow===mi+'|'+i;return `<div class="cs"><div class="cs-row"><span><b>${esc(x.n)}</b><small>${GROUPS[x.g].n} · ${x.sets} × ${esc(x.reps)}${goalsTag(m,x)}${x.adj?` · <span style="color:var(--yellow)">also trained next door</span>`:''}</small></span>
         ${moveOf(x.n)?`<button class="pk-how" data-coachhow="${mi}|${i}" aria-expanded="${op}">${op?'Hide':'How'}</button>`:''}
-        ${where==='ed'?`<button class="chip sm ${has?'':'ink on'}" data-coachadd="${mi}|${i}" ${has?'disabled':''} aria-label="${has?'Added: ':'Add '}${esc(x.n)}">${has?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
-      <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px">Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}</button>`:`<button class="btn" data-coachnew="${mi}" style="padding:11px">Start a workout from these</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
+        ${where==='ed'&&x.day!=null?`<select class="cs-day" data-coachday="${mi}|${i}" aria-label="Day for ${esc(x.n)}">${custDays().map((dd,j)=>`<option value="${j}" ${j===x.day?'selected':''}>${esc(dd.name||'Day '+(j+1))}</option>`).join('')}</select>`:''}
+        ${where==='ed'?`<button class="chip sm ${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'':'ink on'}" data-coachadd="${mi}|${i}" ${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'disabled':''} aria-label="Add ${esc(x.n)}">${(x.day!=null?(custDays()[x.day]||{items:[]}).items.some(y=>y.n===x.n):has)?'✓':'+ Add'}</button>`:''}</div>${op?moveHTML(x.n):''}</div>`;}).join('')}</div>
+      <div class="row" style="flex-wrap:wrap">${where==='ed'?`<button class="btn" data-coachall="${mi}" style="padding:11px">${m.sug.some(x=>x.day!=null)?'Add all to their days':`Add all to ${esc(b&&b.kind==='day'?'this workout':(day&&day.name)||'this day')}`}</button>`:`<button class="btn" data-coachweek="${mi}" style="padding:11px">Spread over a week</button><button class="btn ghost" data-coachnew="${mi}" style="padding:11px">One workout</button>`}<button class="btn ghost" data-coachq="more" style="padding:11px;flex:none;width:auto">More ideas</button></div>`:''}</div>`).join('');
   return `<div class="panel coach" id="coachBox"><div class="coach-h"><b>Lift coach</b><button class="chip sm" data-coach="close">${st.msgs.length?'Close':'Not now'}</button></div>
     ${st.msgs.length?`<div class="cms" role="log" aria-live="polite">${msgs}</div>`:`<p class="dx-note" style="margin:0">Tell me what you're after, like "bigger arms and better posture, home gym" or "stronger deadlift, my knee hurts". I'll suggest exercises that fit your equipment and limits.</p><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${CEX.map(c=>`<button class="chip sm" data-coachq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
     <form class="coach-in" id="coachForm"><textarea id="coachTxt" rows="1" maxlength="400" placeholder="What are you looking to accomplish?" aria-label="What are you looking to accomplish?"></textarea><button class="btn" type="submit">Ask</button></form>
@@ -2851,6 +2906,7 @@ function coachAsk(q){
   const ms=document.querySelectorAll('#coachBox .cm.co');const last=ms[ms.length-1];if(last)last.scrollIntoView({block:'nearest'});
 }
 function coachSug(key){const [mi,i]=String(key).split('|').map(Number);const m=(S.coach||{msgs:[]}).msgs[mi];return m&&m.sug?(i==null||isNaN(i)?m.sug:m.sug[i]):null;}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.coachday){const x=coachSug(t.dataset.coachday);if(!x)return;x.day=+t.value;try{save();}catch(e){}renderBuildTab();}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='coachForm'){ev.preventDefault();const t=$('#coachTxt');coachAsk(t.value);const t2=$('#coachTxt');if(t2)t2.focus();}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='coachTxt'&&ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('#coachForm').requestSubmit();}});
 
@@ -3024,8 +3080,21 @@ document.addEventListener('click',ev=>{
   if(t.dataset.coach){const a=t.dataset.coach;if(a==='open'){S.coachOpen=true;bRender();const x=$('#coachTxt');if(x)x.focus();}else if(a==='close'){S.coachOpen=false;bRender();}else if(a==='reset'){S.coach=null;S.coachHow=null;bRender();const x=$('#coachTxt');if(x)x.focus();}return;}
   if(t.dataset.coachq){coachAsk(t.dataset.coachq==='more'?'more ideas':t.dataset.coachq);return;}
   if(t.dataset.coachhow){S.coachHow=S.coachHow===t.dataset.coachhow?null:t.dataset.coachhow;bRender();return;}
-  if(t.dataset.coachadd){const x=coachSug(t.dataset.coachadd);if(!x)return;bMut(d=>{const day=d[S.bDay];if(day&&!day.items.some(y=>y.n===x.n))day.items.push({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest});});toast(x.n+' added');return;}
-  if(t.dataset.coachall){const L=coachSug(t.dataset.coachall)||[];let n=0;bMut(d=>{const day=d[S.bDay];if(!day)return;L.forEach(x=>{if(!day.items.some(y=>y.n===x.n)){day.items.push({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest});n++;}});});toast(n?`Added ${n} exercise${n===1?'':'s'}`:'Already in this workout');return;}
+  if(t.dataset.coachadd){const x=coachSug(t.dataset.coachadd);if(!x)return;let ok=false;const di=x.day!=null?x.day:S.bDay;bMut(d=>{const day=d[di];if(day)ok=coachInsert(day,x);});const dn=(custDays()[di]||{}).name;toast(ok?`${x.n} added${x.day!=null&&dn?' to '+dn:''}`:'Already there');return;}
+  if(t.dataset.coachall){const L=coachSug(t.dataset.coachall)||[];let n=0;const hit=new Set();bMut(d=>{L.forEach(x=>{const di=x.day!=null?x.day:S.bDay;const day=d[di];if(day&&coachInsert(day,x)){n++;hit.add(di);}});});toast(n?`Added ${n} exercise${n===1?'':'s'}${hit.size>1?' across '+hit.size+' days':''}`:'Already in this workout');return;}
+  if(t.dataset.coachweek){const L=coachSug(t.dataset.coachweek)||[];if(!L.length)return;
+    const nd=Math.max(2,Math.min(6,+A.days||3,Math.ceil(L.length/3))),b=newBuild('week'),ph=b.phases[0];const G=(S.coach&&S.coach.goals)||[];
+    b.name=((G.map(x=>x.t).join(' + ')||'Coach')+' week').slice(0,60);
+    ph.days=Array.from({length:nd},(_,i)=>({id:uid('d'),name:'Day '+(i+1),items:[]}));
+    const C=coachLoad('lib');const cap=C.sessCap||75;const R=spreadPlan(L,ph.days,cap);
+    ph.days.forEach((d,i)=>{d.items=R.sim[i].items;});
+    // name each day after what it trains most
+    const nm=ph.days.map(d=>{const v=coachVol(d.items),f={};Object.keys(v).forEach(g=>{const k=FAM[g];if(k)f[k]=(f[k]||0)+v[g];});const tot=Object.values(f).reduce((a,c)=>a+c,0);if(!tot)return 'Rest / optional';const top=Object.entries(f).sort((a,c)=>c[1]-a[1]);return top[0][1]/tot>=.6?FAM_N[top[0][0]]:top.length>1&&top[1][1]/tot>=.3?FAM_N[top[0][0]]+' + '+FAM_N[top[1][0]].toLowerCase():'Full body';});
+    const cnt={},seen={};nm.forEach(x=>cnt[x]=(cnt[x]||0)+1);ph.days.forEach((d,i)=>{const x=nm[i];if(cnt[x]>1&&x!=='Rest / optional'){seen[x]=(seen[x]||0)+1;d.name=x+' '+String.fromCharCode(64+seen[x]);}else d.name=x;});
+    // empty days go to the end
+    ph.days.sort((a,c)=>(a.items.length?0:1)-(c.items.length?0:1));
+    S.bId=b.id;S.bPh=0;S.bDay=0;S.bPick=false;S.bConfirmDel=false;S.bDelB=false;S.coachOpen=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);
+    toast(`Spread over ${ph.days.filter(d=>d.items.length).length} days${R.unplaced.length?` (left out ${R.unplaced.length} that didn't fit)`:''}. Adjust anything you like.`);return;}
   if(t.dataset.coachnew){const L=coachSug(t.dataset.coachnew)||[];if(!L.length)return;const b=newBuild('day');const G=(S.coach&&S.coach.goals)||[];b.name=(G.map(x=>x.t).join(' + ')||'Coach workout').slice(0,60);b.phases[0].days[0].name=b.name;b.phases[0].days[0].items=L.map(x=>({n:x.n,g:x.g,sets:x.sets,reps:x.reps,rest:x.rest}));S.bId=b.id;S.bPh=0;S.bDay=0;S.bPick=false;S.bConfirmDel=false;S.bDelB=false;S.coachOpen=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);toast('Workout started from the coach. Adjust anything you like.');return;}
   if(t.dataset.bhow){S.bHow=S.bHow===t.dataset.bhow?null:t.dataset.bhow;bRender();return;}
   if(t.dataset.btype){A.tplType=t.dataset.btype;save();bRender();return;}
