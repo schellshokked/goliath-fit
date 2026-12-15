@@ -307,6 +307,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .g-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px;color:var(--muted)}
 .g-detail{font-size:13.5px;color:var(--muted);display:grid;gap:4px}
 .mv{display:flex;align-items:center;gap:4px;max-width:320px}
+.mx-one,.mx-two figure{margin:0;display:grid;justify-items:center;gap:2px;background:var(--surface-2);border-radius:14px;padding:8px 6px 6px}
+.mx-one{flex:1;max-width:240px}
+.mx-one svg{width:100%;max-width:220px;height:auto;display:block}
+.mx-two{display:flex;align-items:center;gap:4px;flex:1}
+.mx-two figure{flex:1}.mx-two svg{width:100%;max-width:140px;height:auto;display:block}
+.mx-one figcaption,.mx-two figcaption{font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mx-anim{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mx-tap{opacity:.7;letter-spacing:.04em}
+.mx-m{fill:var(--muscle);stroke:var(--surface-2);stroke-width:.7}
+.mx-m.mx-hi{fill:var(--accent)}
+.mx-m.mx-hi2{fill:color-mix(in srgb,var(--accent) 50%,var(--muscle))}
+.mx-m.mx-far{fill:color-mix(in srgb,var(--muscle) 55%,var(--base));stroke:var(--surface-2)}
+.mx-j,.mx-hd{fill:var(--base);stroke:var(--surface-2);stroke-width:.7}
+.mx-hd{fill:color-mix(in srgb,var(--base) 70%,var(--muscle))}
+.mx-k{fill:var(--ink)}.mx-kc{fill:var(--surface-2)}.mx-kl{fill:none;stroke:var(--ink);stroke-width:1.6}
+.mx-c{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:.7}
+.mx-b{fill:var(--muted);opacity:.35}
+.mx-f{stroke:var(--line);stroke-width:2;stroke-linecap:round}
 .mv figure{margin:0;flex:1;display:grid;justify-items:center;gap:2px;background:var(--surface-2);border-radius:12px;padding:6px 4px 4px}
 .mv svg{width:100%;max-width:130px;height:auto;display:block}
 .mv figcaption{font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -969,40 +987,190 @@ const MOVE_RX=[
 const moveOf=n=>{for(const [rx,k] of MOVE_RX)if(rx.test(n))return k;return null;};
 // body parts a group works, for shading: torso, delt cap, upper arm, forearm, thigh, shin
 const PART={chest:'tor',abs:'tor',obliques:'tor',upperback:'tor',lats:'tor',lowerback:'tor',traps:'tor',shoulders:'delt',biceps:'ua',triceps:'ua',forearms:'fa',quads:'th',hamstrings:'th',glutes:'th',adductors:'th',calves:'sh'};
-function poseSVG(P,label,hi){
-  const cls=k=>hi[k]===1?'mv-hi':hi[k]===2?'mv-hi2':'mv-bd';
-  const ln=(a,b,w,c)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}" class="${c}"/>`:'';
-  const ft=(an,f)=>f||(an?[an[0]+(P.f?0:7),an[1]+(P.f?1:1.5)]:null);
-  const pr=([t,a,b,c,d])=>t==='bar'?`<circle cx="${a}" cy="${b}" r="4.4" class="mv-k"/>`:t==='db'?`<rect x="${a-5.5}" y="${b-2.8}" width="11" height="5.6" rx="2" class="mv-k"/>`:t==='kb'?`<circle cx="${a}" cy="${b}" r="4.2" class="mv-k"/>`:t==='bench'?`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="1.5" class="mv-b"/>`:t==='line'?`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="mv-c" stroke-width="3"/>`:t==='cable'?`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="mv-c" stroke-dasharray="3 2.5"/>`:t==='rope'?`<path d="M${a} ${b} Q50 102 38 46" class="mv-c" fill="none" stroke-dasharray="3 2.5"/>`:'';
-  const under=(P.p||[]).filter(x=>x[0]==='bench').map(pr).join(''),over=(P.p||[]).filter(x=>x[0]!=='bench').map(pr).join('');
-  const leg=(hp,kn,an,f,far)=>ln(hp,kn,11.5,far?'mv-far':cls('th'))+ln(kn,an,8.5,far?'mv-far':cls('sh'))+ln(an,ft(an,f),5,far?'mv-far':'mv-bd');
-  const arm=(sh,el,wr,far)=>ln(sh,el,8,far?'mv-far':cls('ua'))+ln(el,wr,6.4,far?'mv-far':cls('fa'))+(wr?`<circle cx="${wr[0]}" cy="${wr[1]}" r="3.4" class="${far?'mv-far':'mv-bd'}"/>`:'');
-  const nk=[P.sh[0]+(P.hd[0]-P.sh[0])*.55,P.sh[1]+(P.hd[1]-P.sh[1])*.55];
-  let body='';
-  if(P.f){
-    const sh2=P.sh2,hp2=P.hp2;
-    body+=leg(P.hp,P.kn,P.an,null,0)+leg(hp2,P.kn2,P.an2,null,0);
-    body+=`<path d="M${P.sh[0]} ${P.sh[1]} L${sh2[0]} ${sh2[1]} L${hp2[0]+1} ${hp2[1]} L${P.hp[0]-1} ${P.hp[1]} Z" class="${cls('tor')}" stroke-width="7" stroke-linejoin="round"/>`;
-    body+=ln([50,P.sh[1]],[50,P.hd[1]+4],6,'mv-bd');
-    body+=arm(P.sh,P.el,P.wr,0)+arm(sh2,P.el2,P.wr2,0);
-    if(hi.delt)body+=`<circle cx="${P.sh[0]}" cy="${P.sh[1]}" r="5" class="${cls('delt')}"/><circle cx="${sh2[0]}" cy="${sh2[1]}" r="5" class="${cls('delt')}"/>`;
-  } else {
-    if(P.kn2)body+=leg(P.hp,P.kn2,P.an2,P.ft2,1);
-    body+=ln(nk,P.sh,6,'mv-bd')+ln(P.sh,P.hp,15,cls('tor'));
-    body+=leg(P.hp,P.kn,P.an,P.ft,0);
-    body+=arm(P.sh,P.el,P.wr,0);
-    if(hi.delt)body+=`<circle cx="${P.sh[0]}" cy="${P.sh[1]}" r="5.2" class="${cls('delt')}"/>`;
+// ---------- animated exercise figure ----------
+// Drawn in the same style as the body map: rounded muscle bellies with thin seams, darker joints, hands, feet and head,
+// working muscles in the accent colour. The figure moves between the start and finish poses on a loop, like a GIF,
+// but is drawn live so it matches light and dark themes and stays tiny. With reduced motion it shows the two poses side by side.
+const MV_BONES_S=[['hp','sh'],['sh','hd'],['sh','el'],['el','wr'],['hp','kn'],['kn','an'],['an','ft'],['hp','kn2'],['kn2','an2'],['an2','ft2']];
+const MV_BONES_F=[['hp','hp2'],['hp','sh'],['sh','sh2'],['sh','hd'],['sh','el'],['el','wr'],['sh2','el2'],['el2','wr2'],['hp','kn'],['kn','an'],['hp2','kn2'],['kn2','an2'],['an','ft'],['an2','ft2']];
+// which drawn part each muscle group lights up
+const MV_PART={chest:'pec',shoulders:'delt',triceps:'ua',biceps:'ua',forearms:'fa',lats:'back',upperback:'back',traps:'trap',abs:'abs',obliques:'abs',lowerback:'lb',quads:'quad',adductors:'quad',hamstrings:'ham',glutes:'glute',calves:'calf'};
+function mvComplete(P){
+  const Q=JSON.parse(JSON.stringify(P));
+  if(Q.f){Q.ft=Q.ft||[Q.an[0]-1,Q.an[1]+1.5];Q.ft2=Q.ft2||[Q.an2[0]+1,Q.an2[1]+1.5];}
+  else{Q.ft=Q.ft||[Q.an[0]+7,Q.an[1]+1.5];}
+  return Q;
+}
+// which way the body faces in a side view: from how the knee bends (it points forward), else from the toes
+function mvFacing(M){
+  let best=0,sgn=1;
+  for(const P of [M.s,M.e].filter(Boolean)){
+    if(P.f)return 1;const Q=mvComplete(P);
+    const ax=Q.an[0]-Q.hp[0],ay=Q.an[1]-Q.hp[1],kx=Q.kn[0]-Q.hp[0],ky=Q.kn[1]-Q.hp[1];
+    const L2=ax*ax+ay*ay||1,t=(kx*ax+ky*ay)/L2,px=kx-t*ax,py=ky-t*ay,mag=Math.hypot(px,py);
+    const dx=Q.hp[0]-Q.sh[0],dy=Q.hp[1]-Q.sh[1],nx=dy,ny=-dx;          // front normal of the torso for facing +1
+    if(mag>best&&mag>1.5){best=mag;sgn=(px*nx+py*ny)>=0?1:-1;}
   }
-  body+=`<ellipse cx="${P.hd[0]}" cy="${P.hd[1]}" rx="6.4" ry="7.2" class="mv-hd"/>`;
-  return `<figure><svg viewBox="0 0 100 100" role="img" aria-label="${label}"><line x1="6" y1="93" x2="94" y2="93" class="mv-f"/>${under}${body}${over}</svg><figcaption>${label}</figcaption></figure>`;
+  if(best)return sgn;
+  const Q=mvComplete(M.s),tx=Q.ft[0]-Q.an[0],ty=Q.ft[1]-Q.an[1],dx=Q.hp[0]-Q.sh[0],dy=Q.hp[1]-Q.sh[1];
+  return (tx*dy+ty*(-dx))>=0?1:-1;
+}
+// blend two poses by rotating each bone (so limbs keep their length) rather than sliding joints
+function mvBlend(A,B,t,bones){
+  const out={f:A.f},ang=(p,c)=>Math.atan2(c[1]-p[1],c[0]-p[0]);
+  out.hp=[A.hp[0]+(B.hp[0]-A.hp[0])*t,A.hp[1]+(B.hp[1]-A.hp[1])*t];
+  for(const [p,c] of bones){
+    const a=A[c]?A:B,b=B[c]?B:A;if(!a[c]||!out[p])continue;
+    const pa=a[p]||A[p],pb=b[p]||B[p];
+    let a0=ang(pa,a[c]),a1=ang(pb,b[c]);let d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+    const l0=Math.hypot(a[c][0]-pa[0],a[c][1]-pa[1]),l1=Math.hypot(b[c][0]-pb[0],b[c][1]-pb[1]);
+    const an=a0+d*t,l=l0+(l1-l0)*t;out[c]=[out[p][0]+Math.cos(an)*l,out[p][1]+Math.sin(an)*l];
+  }
+  return out;
+}
+// props: weights stay in the hand, benches and bars blend in place
+function mvProps(A,B,t,P){
+  const pa=A.p||[],pb=B.p||pa,out=[];
+  const near=(Q,x,y)=>{let best=null,bd=9;for(const w of ['wr','wr2'])if(Q[w]){const d=Math.hypot(Q[w][0]-x,Q[w][1]-y);if(d<bd){bd=d;best=w;}}return best;};
+  pa.forEach((a,i)=>{const b=pb[i]&&pb[i][0]===a[0]?pb[i]:a;const lerp=(u,v)=>u+(v-u)*t;
+    if(['bar','db','kb','rope','cable'].includes(a[0])){const w=near(A,a[1],a[2]);
+      if(w&&P[w]){const oa=[a[1]-A[w][0],a[2]-A[w][1]],ob=B[w]?[b[1]-B[w][0],b[2]-B[w][1]]:oa;const r=a.slice();r[1]=P[w][0]+lerp(oa[0],ob[0]);r[2]=P[w][1]+lerp(oa[1],ob[1]);if(a[0]==='cable'){r[3]=lerp(a[3],b[3]);r[4]=lerp(a[4],b[4]);}out.push(r);return;}}
+    out.push(a.map((v,j)=>j===0?v:lerp(v,b[j])));});
+  return out;
+}
+function mvPropSVG([t,a,b,c,d]){
+  return t==='bar'?`<circle cx="${a}" cy="${b}" r="4.6" class="mx-k"/><circle cx="${a}" cy="${b}" r="1.6" class="mx-kc"/>`:t==='db'?`<rect x="${a-6}" y="${b-2.6}" width="12" height="5.2" rx="1.8" class="mx-k"/><rect x="${a-6}" y="${b-3.6}" width="3" height="7.2" rx="1.2" class="mx-k"/><rect x="${a+3}" y="${b-3.6}" width="3" height="7.2" rx="1.2" class="mx-k"/>`
+   :t==='kb'?`<circle cx="${a}" cy="${b+1}" r="4.2" class="mx-k"/><path d="M${a-2.6} ${b-1.6} Q${a} ${b-6} ${a+2.6} ${b-1.6}" class="mx-kl"/>`
+   :t==='bench'?`<rect x="${a}" y="${b}" width="${c}" height="${d}" rx="2" class="mx-b"/>`:t==='line'?`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="mx-c" stroke-width="3"/>`
+   :t==='cable'?`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="mx-c" stroke-dasharray="3 2.5"/>`:t==='rope'?`<path d="M${a} ${b} Q50 102 38 46" class="mx-c" fill="none" stroke-dasharray="3 2.5"/>`:'';
+}
+// one rounded muscle belly from joint a to joint b, pushed sideways by `off` along the segment's front
+function mvSeg(a,b,w,cls,off,fn,ext){
+  if(!a||!b)return '';ext=ext==null?1.5:ext;
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  const ox=off&&fn?fn[0]*off:0,oy=off&&fn?fn[1]*off:0;
+  const cx=(a[0]+b[0])/2+ox,cy=(a[1]+b[1])/2+oy,deg=Math.atan2(dy,dx)*180/Math.PI;
+  return `<ellipse cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" rx="${(L/2+ext).toFixed(2)}" ry="${(w/2).toFixed(2)}" transform="rotate(${deg.toFixed(1)} ${cx.toFixed(2)} ${cy.toFixed(2)})" class="${cls}"/>`;
+}
+const mvDot=(p,r,cls)=>p?`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${r}" class="${cls}"/>`:'';
+// front normal of a segment that runs down the body (shoulder→hip, hip→knee…)
+const mvFront=(a,b,s)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return [dy/L*s,-dx/L*s];};
+function mvDraw(P,props,hi,s){
+  const c=k=>hi[k]===1?'mx-m mx-hi':hi[k]===2?'mx-m mx-hi2':'mx-m';
+  const far=' mx-far';let o='';
+  const under=props.filter(x=>x[0]==='bench').map(mvPropSVG).join(''),over=props.filter(x=>x[0]!=='bench').map(mvPropSVG).join('');
+  o+=under;
+  if(P.f){
+    const mid=[(P.sh[0]+P.sh2[0])/2,(P.sh[1]+P.sh2[1])/2],hmid=[(P.hp[0]+P.hp2[0])/2,(P.hp[1]+P.hp2[1])/2];
+    const leg=(hp,kn,an,ft)=>mvSeg(hp,kn,10.5,c('quad'),0,null,1.2)+mvDot(kn,3.1,'mx-j')+mvSeg(kn,an,7,c('calf'),0,null,1)+mvSeg(an,ft,4,'mx-j',0,null,.8);
+    o+=leg(P.hp,P.kn,P.an,P.ft)+leg(P.hp2,P.kn2,P.an2,P.ft2);
+    o+=`<path d="M${P.hp[0]-4} ${P.hp[1]-2} Q${hmid[0]} ${hmid[1]+6} ${P.hp2[0]+4} ${P.hp2[1]-2} L${P.hp2[0]+3} ${P.hp2[1]-6} L${P.hp[0]-3} ${P.hp[1]-6} Z" class="mx-j"/>`;
+    // torso: chest plates over the abs, traps at the neck
+    o+=`<path d="M${P.sh[0]-1} ${P.sh[1]+2} L${P.sh2[0]+1} ${P.sh2[1]+2} L${P.hp2[0]+1.5} ${P.hp2[1]-5} L${P.hp[0]-1.5} ${P.hp[1]-5} Z" class="${c('back')}" stroke-linejoin="round"/>`;
+    o+=`<rect x="${hmid[0]-5.2}" y="${mid[1]+9}" width="10.4" height="${Math.max(6,hmid[1]-mid[1]-14)}" rx="3" class="${c('abs')}"/>`;
+    o+=`<path d="M${mid[0]} ${mid[1]+1.5} Q${P.sh[0]-1} ${mid[1]} ${P.sh[0]+.5} ${mid[1]+7} Q${mid[0]-3} ${mid[1]+12} ${mid[0]} ${mid[1]+10} Z" class="${c('pec')}"/><path d="M${mid[0]} ${mid[1]+1.5} Q${P.sh2[0]+1} ${mid[1]} ${P.sh2[0]-.5} ${mid[1]+7} Q${mid[0]+3} ${mid[1]+12} ${mid[0]} ${mid[1]+10} Z" class="${c('pec')}"/>`;
+    o+=`<path d="M${mid[0]-3} ${P.hd[1]+6} L${P.sh[0]+1} ${mid[1]} L${P.sh2[0]-1} ${mid[1]} L${mid[0]+3} ${P.hd[1]+6} Z" class="${c('trap')}"/>`;
+    const arm=(sh,el,wr)=>mvSeg(sh,el,6.6,c('ua'),0,null,1)+mvDot(el,2.4,'mx-j')+mvSeg(el,wr,5.4,c('fa'),0,null,.8)+mvDot(wr,2.8,'mx-j');
+    o+=arm(P.sh,P.el,P.wr)+arm(P.sh2,P.el2,P.wr2);
+    o+=mvDot(P.sh,4.6,c('delt'))+mvDot(P.sh2,4.6,c('delt'));
+    o+=`<rect x="${mid[0]-2.6}" y="${P.hd[1]+4}" width="5.2" height="${Math.max(2,mid[1]-P.hd[1]-4)}" rx="2" class="mx-j"/>`;
+  } else {
+    const tf=mvFront(P.sh,P.hp,s),nk=[P.sh[0]+(P.hd[0]-P.sh[0])*.5,P.sh[1]+(P.hd[1]-P.sh[1])*.5];
+    const leg=(hp,kn,an,ft,cl)=>{const lf=mvFront(hp,kn,s),sf=mvFront(kn,an,s);
+      return mvSeg(hp,kn,6.4,cl?cl:c('ham'),-1.7,lf,1.4)+mvSeg(hp,kn,6.8,cl?cl:c('quad'),1.5,lf,1.2)+mvDot(kn,3.2,cl?cl:'mx-j')+mvSeg(kn,an,4.2,cl?cl:'mx-m',.8,sf,.6)+mvSeg(kn,an,5,cl?cl:c('calf'),-1.2,sf,-1.5)+mvSeg(an,ft,3.8,cl?cl:'mx-j',0,null,.6);};
+    const arm=(sh,el,wr,cl)=>mvSeg(sh,el,6.2,cl?cl:c('ua'),0,null,1)+mvDot(el,2.3,cl?cl:'mx-j')+mvSeg(el,wr,5,cl?cl:c('fa'),0,null,.6)+mvDot(wr,2.7,cl?cl:'mx-j');
+    // the far side of the body, a touch behind and darker
+    if(P.kn2)o+=leg(P.hp,P.kn2,P.an2,P.ft2,'mx-m'+far);else o+=leg([P.hp[0]+.8,P.hp[1]-.8],[P.kn[0]+.8,P.kn[1]-.8],[P.an[0]+.8,P.an[1]-.8],[P.ft[0]+.8,P.ft[1]-.8],'mx-m'+far);
+    o+=arm([P.sh[0]+1,P.sh[1]-1.2],[P.el[0]+1,P.el[1]-1.2],[P.wr[0]+1,P.wr[1]-1.2],'mx-m'+far);
+    // neck and head behind the torso line
+    o+=mvSeg(nk,P.sh,5.2,'mx-j',0,null,1.5);
+    // torso: back and lats behind, chest in front, abs and lower back below
+    const up=[P.sh[0]+(P.hp[0]-P.sh[0])*.52,P.sh[1]+(P.hp[1]-P.sh[1])*.52];
+    o+=mvSeg(P.sh,up,13,c('back'),-1.4,tf,2.5);
+    o+=mvSeg(up,P.hp,9,c('lb'),-2.2,tf,1.5);
+    o+=mvSeg(up,P.hp,10,c('abs'),1.6,tf,1.5);
+    o+=mvSeg(P.sh,up,9.5,c('pec'),2.6,tf,.5);
+    o+=mvSeg(P.sh,nk,5,c('trap'),-1.6,tf,1.2);
+    o+=mvDot([P.hp[0]-tf[0]*2.6,P.hp[1]-tf[1]*2.6],5.6,c('glute'));
+    o+=leg(P.hp,P.kn,P.an,P.ft);
+    o+=arm(P.sh,P.el,P.wr);
+    o+=mvDot(P.sh,4.8,c('delt'));
+  }
+  o+=`<ellipse cx="${P.hd[0].toFixed(2)}" cy="${P.hd[1].toFixed(2)}" rx="6.2" ry="7" class="mx-hd"/>`;
+  return o+over;
+}
+function mvHi(name){
+  const e=findAny(name),hi={};
+  if(e){const m=musclesOf(e);m.sec.forEach(g=>{const p=MV_PART[g];if(p&&!hi[p])hi[p]=2;});const p=MV_PART[m.main];if(p)hi[p]=1;
+    if(m.main==='lats'||m.main==='upperback')hi.back=1;if(m.main==='shoulders'&&/Rear|Face|Reverse|Pull-Apart/.test(name)){hi.delt=1;}}
+  return {e,hi};
+}
+const mvReduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+// frame each move tightly around everything it touches over the whole rep, so the figure fills the box
+function mvBox(k){
+  const M=MOVES[k];if(M._box)return M._box;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=93.5;
+  for(const P of [M.s,M.e].filter(Boolean)){const Q=mvComplete(P);
+    for(const key in Q){const v=Q[key];if(Array.isArray(v)&&v.length===2&&typeof v[0]==='number'){x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);y0=Math.min(y0,v[1]);y1=Math.max(y1,v[1]);}}
+    (Q.p||[]).forEach(([t,a,b,c,d])=>{if(t==='bench'){x0=Math.min(x0,a);x1=Math.max(x1,a+c);}else if(t==='line'||t==='cable'){x0=Math.min(x0,a,c);x1=Math.max(x1,a,c);y0=Math.min(y0,b,d);}else{x0=Math.min(x0,a-6);x1=Math.max(x1,a+6);y0=Math.min(y0,b-5);}});
+  }
+  y0-=8;x0-=8;x1+=8;y1+=4;   // room for the head, muscle width and the floor
+  const w=x1-x0,h=y1-y0,S=Math.max(w,h,46),cx=(x0+x1)/2;
+  return M._box=[cx-S/2,y1-S,S,S];
+}
+const mvSVG=(inner,label,k)=>{const [x,y,w,h]=mvBox(k);return `<svg viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="${label}"><line x1="${(x+2).toFixed(1)}" y1="93.5" x2="${(x+w-2).toFixed(1)}" y2="93.5" class="mx-f"/><g class="mx-body">${inner}</g></svg>`;};
+// hands and feet that stay put in both poses (on the floor, on a bar) stay put the whole rep: bend the limb to reach them
+function mvIK(r,tg,l1,l2,hint){
+  let dx=tg[0]-r[0],dy=tg[1]-r[1],d=Math.hypot(dx,dy)||.001;const dm=Math.min(d,l1+l2-.01);
+  const ux=dx/d,uy=dy/d,a=(l1*l1-l2*l2+dm*dm)/(2*dm),h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  const bx=r[0]+ux*a,by=r[1]+uy*a,c1=[bx-uy*h,by+ux*h],c2=[bx+uy*h,by-ux*h];
+  const mid=Math.hypot(c1[0]-hint[0],c1[1]-hint[1])<Math.hypot(c2[0]-hint[0],c2[1]-hint[1])?c1:c2;
+  return [mid,[mid[0]+(tg[0]-mid[0])*l2/Math.hypot(tg[0]-mid[0],tg[1]-mid[1]||.001),mid[1]+(tg[1]-mid[1])*l2/Math.hypot(tg[0]-mid[0],tg[1]-mid[1]||.001)]];
+}
+function mvPin(A,B,P){
+  const chains=[['hp','kn','an','ft'],[P.f?'hp2':'hp','kn2','an2','ft2'],['sh','el','wr'],['sh2','el2','wr2']];
+  for(const [r,m,e,x] of chains){
+    if(!A[e]||!B[e]||!P[r]||!P[m]||!P[e])continue;
+    if(Math.hypot(A[e][0]-B[e][0],A[e][1]-B[e][1])>1.5)continue;
+    const L=(Q,u,v)=>Math.hypot(Q[v][0]-Q[u][0],Q[v][1]-Q[u][1]);
+    const [mid,end]=mvIK(P[r],A[e],L(A,r,m),L(A,m,e),P[m]);
+    const dx=end[0]-P[e][0],dy=end[1]-P[e][1];P[m]=mid;P[e]=end;if(x&&P[x])P[x]=[P[x][0]+dx,P[x][1]+dy];
+  }
+}
+function mvFrame(k,t,hi){
+  const M=MOVES[k],A=mvComplete(M.s),B=mvComplete(M.e||M.s),bones=A.f?MV_BONES_F:MV_BONES_S;
+  // a back leg that only appears in one pose starts from the front leg's position in the other
+  if(!A.f)for(const [x,y] of [['kn2','kn'],['an2','an'],['ft2','ft']]){if(A[x]&&!B[x])B[x]=B[y].slice();if(B[x]&&!A[x])A[x]=A[y].slice();}
+  const P=mvBlend(A,B,t,bones);if(!P.ft&&P.an)P.ft=[P.an[0]+7,P.an[1]+1.5];
+  mvPin(A,B,P);
+  return mvDraw(P,mvProps(A,B,t,P),hi,M._s||(M._s=mvFacing(M)));
 }
 function moveHTML(name){
-  const k=moveOf(name);if(!k)return '';const M=MOVES[k];
-  const e=findAny(name),hi={};
-  if(e){const m=musclesOf(e);m.sec.forEach(g=>{if(PART[g]&&!hi[PART[g]])hi[PART[g]]=2;});if(PART[m.main])hi[PART[m.main]]=1;}
+  const k=moveOf(name);if(!k)return '';const M=MOVES[k],{e,hi}=mvHi(name);
   const key=e?`<p class="mv-key"><i class="k1"></i>${GROUPS[e.g].n}${Object.values(hi).includes(2)?'<i class="k2"></i>Also working':''}</p>`:'';
-  return `<div class="mv-wrap"><div class="mv" aria-label="How to do ${esc(name)}">${M.hold?poseSVG(M.s,isTimed(name)?'Hold '+secTxt(name):'Hold',hi):poseSVG(M.s,'Start',hi)+`<span class="mv-arr" aria-hidden="true">→</span>`+poseSVG(M.e,'Finish',hi)}</div>${key}</div>`;
+  const lbl=M.hold?(isTimed(name)?'Hold '+secTxt(name):'Hold'):'Start';
+  let fig;
+  if(M.hold||mvReduce())fig=M.hold?`<figure class="mx-one">${mvSVG(mvFrame(k,0,hi),'How to do '+esc(name),k)}<figcaption>${lbl}</figcaption></figure>`
+    :`<div class="mx-two"><figure>${mvSVG(mvFrame(k,0,hi),'Start',k)}<figcaption>Start</figcaption></figure><span class="mv-arr" aria-hidden="true">→</span><figure>${mvSVG(mvFrame(k,1,hi),'Finish',k)}<figcaption>Finish</figcaption></figure></div>`;
+  else fig=`<figure class="mx-one mx-anim" data-mx="${k}" data-mxhi="${esc(JSON.stringify(hi))}" title="Tap to pause">${mvSVG(mvFrame(k,0,hi),'Animation of '+esc(name),k)}<figcaption><span class="mx-ph">Start</span><span class="mx-tap">Tap to pause</span></figcaption></figure>`;
+  setTimeout(mvKick,0);
+  return `<div class="mv-wrap"><div class="mv" aria-label="How to do ${esc(name)}">${fig}</div>${key}</div>`;
 }
+// one loop drives every visible figure: hold at the start, move, hold at the finish, return
+let mvRun=false;
+function mvKick(){if(!mvRun&&document.querySelector('.mx-anim')){mvRun=true;requestAnimationFrame(mvTick);}}
+function mvTick(now){
+  const els=document.querySelectorAll('.mx-anim');if(!els.length){mvRun=false;return;}
+  const T=3200,u=(now%T)/T,ease=x=>.5-.5*Math.cos(Math.PI*x);
+  const t=u<.12?0:u<.47?ease((u-.12)/.35):u<.6?1:u<.95?1-ease((u-.6)/.35):0;
+  const ph=u<.12?'Start':u<.47?'Lift':u<.6?'Finish':u<.95?'Lower':'Start';
+  els.forEach(f=>{if(f.classList.contains('paused'))return;const r=f.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const k=f.dataset.mx;let hi=f._hi;if(!hi){try{hi=f._hi=JSON.parse(f.dataset.mxhi);}catch(e){hi=f._hi={};}}
+    const g=f.querySelector('.mx-body');if(g)g.innerHTML=mvFrame(k,t,hi);const p=f.querySelector('.mx-ph');if(p&&p.textContent!==ph)p.textContent=ph;});
+  requestAnimationFrame(mvTick);
+}
+document.addEventListener('click',ev=>{const f=ev.target.closest&&ev.target.closest('.mx-anim');if(!f)return;f.classList.toggle('paused');const tp=f.querySelector('.mx-tap');if(tp)tp.textContent=f.classList.contains('paused')?'Paused · tap to play':'Tap to pause';});
+setInterval(mvKick,600);
 
 // ---------- body figure ----------
 const m=(id,inner)=>`<g class="m" data-m="${id}" tabindex="0" role="button" aria-label="${GROUPS[id].n}"><title>${GROUPS[id].n}</title>${inner}</g>`;
