@@ -927,7 +927,8 @@ calves:[
 "Bodyweight Calf Raise|bw|1|||Slow, full range on a step edge.",
 "Tibialis Raise|bw|1|||Back against a wall, lift the toes toward the shins.",
 "Jump Rope|bw|1|||Stay on the balls of the feet with quick, light contacts.",
-"Cable Calf Raise|cb|1|||Low pulley handle at your side, rise high on a plate and pause."]
+"Cable Calf Raise|cb|1|||Low pulley handle at your side, rise high on a plate and pause.",
+"Single-Leg Calf Press|mc|1|||On the leg press, ball of one foot on the platform edge. Full stretch, pause, press high."]
 };
 const EX = {};
 // pg: avoid in pregnancy (flat on the back or belly, crunching, impact, max-effort strain). pp: avoid early postpartum (crunching, impact, heavy strain)
@@ -940,9 +941,9 @@ for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s
 const TIMED={'Plank':'30–60','Side Plank':'20–45','Hollow Body Hold':'20–40','Dead Hang':'20–45',"Farmer's Carry":'30–45','Suitcase Carry':'30–45','Kettlebell Suitcase Carry':'30–45','Kettlebell Bottoms-Up Hold':'20–30','Superman Hold':'20–30','Copenhagen Plank':'15–30','Jump Rope':'45–60'};
 const PER_SIDE=new Set(['Side Plank','Copenhagen Plank','Suitcase Carry','Kettlebell Suitcase Carry','Kettlebell Bottoms-Up Hold']);
 const isTimed=n=>!!TIMED[n];
-const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise']);
+const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise','Single-Leg Calf Press']);
 const isUni=n=>UNI.has(n);
-const UNI_NEW=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat']);
+const UNI_NEW=new Set(['Single-Leg Calf Press','Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat']);
 const secTxt=n=>TIMED[n]+' s'+(PER_SIDE.has(n)?' / side':'');
 // what to print for an exercise's prescription; timed moves always read in seconds
 const topSec=n=>+String(TIMED[n]).split('–').pop();
@@ -1362,6 +1363,8 @@ ex('Jump Rope',{k:[{f:1,ua:22,fa:58,th:3,sk:2,at:{an:[44,AY]}},{f:1,ua:22,fa:58,
 // the working leg is the near one; the resting leg sits behind it
 const lpE=EXM['Leg Press'];
 ex('Single-Leg Leg Press',{k:[P(lpE.k[0],{th2:128,sk2:8,ft2:100}),P(lpE.k[1],{th2:128,sk2:8,ft2:100})],p:lpE.p,lin:['an']});
+const lpcE=EXM['Leg Press Calf Press'];
+ex('Single-Leg Calf Press',{k:[P(lpcE.k[0],{th2:128,sk2:8,ft2:100}),P(lpcE.k[1],{th2:128,sk2:8,ft2:100})],p:lpcE.p});
 const leE=EXM['Leg Extension'];
 ex('Single-Leg Leg Extension',{k:[P(leE.k[0],{th2:86,sk2:-6,ft2:90}),P(leE.k[1],{th2:86,sk2:-6,ft2:90})],p:leE.p});
 const llcE=EXM['Lying Leg Curl'];
@@ -3156,7 +3159,7 @@ const CG=[
  {k:'legs',t:'Bigger legs',rx:/\b(legs?|quads?|thighs?|wheels|tree trunks)\b/i,dose:'hyp',why:'Train quads and hamstrings directly, with one heavy squat pattern and machines or single-leg work for extra volume.',
   p:[['quads',/Back Squat|Hack|Leg Press|Front Squat/,'c'],['hamstrings',/Romanian/,'c'],['quads',/Leg Press|Goblet|Walking Lunge/,'c'],['hamstrings',/Leg Curl/],['quads',/Leg Extension/],['calves',/Standing Calf|Seated Calf/]]},
  {k:'uni',t:'Single-leg strength and evening out sides',rx:/\b(single[- ]legs?|one[- ]leg(ged)?|unilateral|imbalances?|uneven|weaker|weak (leg|side)|stronger (leg|side)|one side|lopsided)\b/i,dose:'hyp',why:'Training one leg at a time shows and fixes side-to-side differences and builds balance. Start each set with your weaker leg, then match those reps with the stronger one.',
-  p:[['quads',/Single-Leg Leg Press|Bulgarian/,'c'],['hamstrings',/Single-Leg Romanian/,'c'],['glutes',/Single-Leg Hip Thrust|Step-Up/,'c'],['quads',/Reverse Lunge|Box Pistol/,'c'],['hamstrings',/Single-Leg Lying Leg Curl/],['quads',/Single-Leg Leg Extension/],['calves',/Single-Leg Dumbbell Calf/]]},
+  p:[['quads',/Single-Leg Leg Press|Bulgarian/,'c'],['hamstrings',/Single-Leg Romanian/,'c'],['glutes',/Single-Leg Hip Thrust|Step-Up/,'c'],['quads',/Reverse Lunge|Box Pistol/,'c'],['hamstrings',/Single-Leg Lying Leg Curl/],['quads',/Single-Leg Leg Extension/],['calves',/Single-Leg Dumbbell Calf|Single-Leg Calf Press/]]},
  {k:'calves',t:'Bigger calves',rx:/\b(calf|calves)\b/i,dose:'hyp',why:'Calves are stubborn: train them 3 or 4 times a week, with full stretches at the bottom and a pause there.',
   p:[['calves',/Standing Calf|Leg Press Calf|Single-Leg/],['calves',/Seated Calf/],['calves',/Tibialis/]]},
  {k:'back',t:'A thicker, stronger back',rx:/\b(back thickness|thick back|thicker back|upper back|back strength|stronger back|rows?)\b/i,dose:'hyp',why:'Rows build thickness; pull from more than one angle and keep the lower back strong.',
