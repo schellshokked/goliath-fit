@@ -805,7 +805,9 @@ shoulders:[
 "Band Lateral Raise|bd|1|||Stand on the band, lead with the elbows to shoulder height.",
 "Machine Lateral Raise|mc|1|||Pads on the outside of the elbows, lift to shoulder height and pause.",
 "Cable Rear Delt Fly|cb|1|||Cross the cables at shoulder height, sweep the arms out and back.",
-"Kettlebell Lateral Raise|kb|1|||Light bells, lead with the elbows to shoulder height."],
+"Kettlebell Lateral Raise|kb|1|||Light bells, lead with the elbows to shoulder height.",
+"Dumbbell One-Arm Front Raise|db|1||sh|Raise one dumbbell to shoulder height with a soft elbow, lower slowly. Do both sides.",
+"Cable One-Arm Reverse Fly|cb|1|||Pulley at shoulder height on the opposite side. Sweep the handle across and out to the side."],
 biceps:[
 "Barbell Curl|bb|1|||Elbows pinned at your sides, no hip swing.",
 "Dumbbell Curl|db|1|||Turn the pinky up as you lift.",
@@ -849,7 +851,11 @@ abs:[
 "Ab Crunch Machine|mc|1|||Exhale fully as you crunch.",
 "Hanging Leg Raise|bw|2||sh|Tilt the pelvis up at the top. No swinging.",
 "Ab Wheel Rollout|bw|2||lb|Roll out only as far as you can keep a flat back.",
-"Hollow Body Hold|bw|2|||Arms and legs long, low back glued down."],
+"Hollow Body Hold|bw|2|||Arms and legs long, low back glued down.",
+"Crunch|bw|1|||Knees bent, hands lightly behind your head. Curl your shoulders off the floor, don't pull on your neck.",
+"Decline Bench Leg Raise|bw|2||lb|Head at the high end, hold the bench behind you. Raise straight legs up, lower slowly.",
+"Parallel Bar Leg Raise|bw|1||sh|Forearms on the pads, back flat on the pad. Raise straight legs to hip height without swinging.",
+"Leg Raise with Hip Thrust|bw|2||lb|Lying on a bench, raise your legs to vertical, then push your feet up so your hips leave the bench."],
 obliques:[
 "Side Plank|bw|1|||Straight line from head to heels, hips high.",
 "Pallof Press|cb|1|||Press the handle out and resist the twist.",
@@ -858,7 +864,10 @@ obliques:[
 "Kettlebell Suitcase Carry|kb|1|||Bell at your side, ribs stacked over hips.",
 "Cable Woodchop|cb|1||lb|Rotate through the trunk with long arms, high to low.",
 "Russian Twist|bw|1||lb|Lean back slightly and rotate the shoulders, not just the arms.",
-"Hanging Oblique Knee Raise|bw|2||sh|Bring knees toward one elbow, alternate sides."],
+"Hanging Oblique Knee Raise|bw|2||sh|Bring knees toward one elbow, alternate sides.",
+"Oblique Crunch|bw|1|||Lie on your back with knees dropped to one side. Curl your shoulders straight up toward the ceiling.",
+"Cable Side Bend|cb|1||lb|Stand side-on to a low pulley, handle in the near hand. Bend away from the cable, then let it pull you back slowly.",
+"Weighted Side Bend|db|1||lb|Dumbbell in one hand, bend straight sideways toward it and come back up using your obliques."],
 traps:[
 "Barbell Shrug|bb|1||nk|Straight up toward the ears, pause, no rolling.",
 "Dumbbell Shrug|db|1|||Dumbbells at your sides, hold the top for a second.",
@@ -868,7 +877,9 @@ traps:[
 "Prone Y-Raise|db|1|||Chest on an incline bench, raise light weights into a Y.",
 "Farmer's Carry|db|1|c||Shoulders packed down and back while you walk.",
 "Band Shrug|bd|1|||Stand on the band, shrug straight up and pause.",
-"Kettlebell Shrug|kb|1|||A bell in each hand, shrug straight up and pause."],
+"Kettlebell Shrug|kb|1|||A bell in each hand, shrug straight up and pause.",
+"Smith Machine Shrug|mc|1||nk|Bar on the Smith rails at arm's length. Shrug straight up, pause, lower slowly.",
+"Weight Plate One-Arm Shrug|bb|1|||Hold a plate by its rim at your side. Shrug that shoulder straight up and pause."],
 upperback:[
 "Barbell Bent-Over Row|bb|2|c|lb|Hinge to 45° and row to the belly button.",
 "T-Bar Row|bb|2|c|lb|Chest up, pull the handles to the sternum.",
@@ -980,8 +991,8 @@ calves:[
 };
 const EX = {};
 // pg: avoid in pregnancy (flat on the back or belly, crunching, impact, max-effort strain). pp: avoid early postpartum (crunching, impact, heavy strain)
-const PG_X=['Prone T-Raise','Kettlebell Pullover','Kettlebell Floor Fly','Single-Leg Ball Leg Curl','Single-Leg Glute Bridge','Single-Leg Hip Thrust','Single-Leg Lying Leg Curl','Box Pistol Squat','Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
-const PP_X=['Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Conventional Deadlift','Nordic Curl','Weighted Dip','Sissy Squat','Jump Rope'];
+const PG_X=['Crunch','Decline Bench Leg Raise','Leg Raise with Hip Thrust','Oblique Crunch','Prone T-Raise','Kettlebell Pullover','Kettlebell Floor Fly','Single-Leg Ball Leg Curl','Single-Leg Glute Bridge','Single-Leg Hip Thrust','Single-Leg Lying Leg Curl','Box Pistol Squat','Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
+const PP_X=['Crunch','Decline Bench Leg Raise','Leg Raise with Hip Thrust','Oblique Crunch','Parallel Bar Leg Raise','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Conventional Deadlift','Nordic Curl','Weighted Dip','Sissy Squat','Jump Rope'];
 for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s.split('|');const ij=inj?inj.split(','):[];if(PG_X.includes(name))ij.push('pg');if(PP_X.includes(name))ij.push('pp');return {name,eq,lvl:+lvl,c:fl.includes('c'),s:fl.includes('s'),inj:ij,cue,g,i};});
 
 // ---------- timed exercises and movement diagrams ----------
@@ -989,7 +1000,7 @@ for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s
 const TIMED={'Plank':'30–60','Side Plank':'20–45','Hollow Body Hold':'20–40','Dead Hang':'20–45',"Farmer's Carry":'30–45','Suitcase Carry':'30–45','Kettlebell Suitcase Carry':'30–45','Kettlebell Bottoms-Up Hold':'20–30','Superman Hold':'20–30','Copenhagen Plank':'15–30','Jump Rope':'45–60'};
 const PER_SIDE=new Set(['Side Plank','Copenhagen Plank','Suitcase Carry','Kettlebell Suitcase Carry','Kettlebell Bottoms-Up Hold']);
 const isTimed=n=>!!TIMED[n];
-const ISO_NEW=new Set(["Leverage Incline Chest Press","Leverage Decline Chest Press","Machine Fly","Cable One-Arm High Curl","Cable One-Arm Reverse-Grip Pushdown","Machine Triceps Extension","Leverage Machine Iso Row","Machine Iso-Lateral High Row","Incline Dumbbell Fly", "Low-to-High Cable Fly", "Band Fly", "Kettlebell Floor Fly", "Dumbbell Front Raise", "Band Lateral Raise", "Machine Lateral Raise", "Cable Rear Delt Fly", "Kettlebell Lateral Raise", "Bayesian Cable Curl", "Kettlebell Curl", "Dumbbell Triceps Kickback", "Kettlebell Overhead Triceps Extension", "Band Shrug", "Kettlebell Shrug", "Prone T-Raise", "Band Face Pull", "Prone Dumbbell Reverse Fly", "Band Straight-Arm Pulldown", "Kettlebell Pullover", "Reverse Nordic", "Cable Hip Abduction"]);
+const ISO_NEW=new Set(["Crunch","Decline Bench Leg Raise","Parallel Bar Leg Raise","Leg Raise with Hip Thrust","Oblique Crunch","Cable Side Bend","Weighted Side Bend","Smith Machine Shrug","Weight Plate One-Arm Shrug","Dumbbell One-Arm Front Raise","Cable One-Arm Reverse Fly","Leverage Incline Chest Press","Leverage Decline Chest Press","Machine Fly","Cable One-Arm High Curl","Cable One-Arm Reverse-Grip Pushdown","Machine Triceps Extension","Leverage Machine Iso Row","Machine Iso-Lateral High Row","Incline Dumbbell Fly", "Low-to-High Cable Fly", "Band Fly", "Kettlebell Floor Fly", "Dumbbell Front Raise", "Band Lateral Raise", "Machine Lateral Raise", "Cable Rear Delt Fly", "Kettlebell Lateral Raise", "Bayesian Cable Curl", "Kettlebell Curl", "Dumbbell Triceps Kickback", "Kettlebell Overhead Triceps Extension", "Band Shrug", "Kettlebell Shrug", "Prone T-Raise", "Band Face Pull", "Prone Dumbbell Reverse Fly", "Band Straight-Arm Pulldown", "Kettlebell Pullover", "Reverse Nordic", "Cable Hip Abduction"]);
 const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise','Single-Leg Calf Press','Walking Lunge','Cable Kickback','Cable Hip Abduction','Cable Hip Adduction','Side-Lying Adduction','Cossack Squat','Copenhagen Plank','Barbell Split Squat','Single-Leg Hack Squat','Goblet Split Squat','Kettlebell Split Squat','Band Split Squat','Cable Split Squat','Single-Leg Seated Leg Curl','Cable Single-Leg Romanian Deadlift','Single-Leg Ball Leg Curl','Single-Leg Seated Calf Raise','Single-Leg Calf Raise','Single-Leg Cable Calf Raise']);
 const isUni=n=>UNI.has(n);
 const UNI_OF={'Back Squat':'Barbell Split Squat','Front Squat':'Barbell Split Squat','Hack Squat':'Single-Leg Hack Squat','Leg Press':'Single-Leg Leg Press',
@@ -1031,7 +1042,7 @@ const RGF={shw:8.6,hpw:5.2};
 function rgJointsF(P){
   const J={f:1},t=rgU(P.st||0);J.hc=P.hip.slice();const up=t,rt=[-up[1],up[0]];   // rt points to the figure's left (viewer's right)
   J.sc=rgAdd(J.hc,up,RG.torso*(P.tS||1));J.nk=rgAdd(J.sc,up,RG.neck);J.hd=rgAdd(J.nk,up,RG.head+.4);
-  J.sh=rgAdd(rgAdd(J.sc,rt,-RGF.shw),up,P.shr||0);J.sh2=rgAdd(rgAdd(J.sc,rt,RGF.shw),up,P.shr||0);J.hp=rgAdd(J.hc,rt,-RGF.hpw);J.hp2=rgAdd(J.hc,rt,RGF.hpw);
+  J.sh=rgAdd(rgAdd(J.sc,rt,-RGF.shw),up,P.shr||0);J.sh2=rgAdd(rgAdd(J.sc,rt,RGF.shw),up,P.shr||0);const rH=P.sb?[1,0]:rt;J.hp=rgAdd(J.hc,rH,-RGF.hpw);J.hp2=rgAdd(J.hc,rH,RGF.hpw);   // sb: side bend, pelvis stays level
   const L=(a,side)=>rgD(side*a);   // side -1 = viewer's left limb, angle + = outward
   const arm=(ua,fa,s,side,uS,fS)=>{const e=rgAdd(J['sh'+s],L(ua,side),RG.ua*(uS==null?1:uS)),w=rgAdd(e,L(fa,side),RG.fa*(fS==null?1:fS));J['el'+s]=e;J['wr'+s]=w;J['hn'+s]=rgAdd(w,L(fa,side),RG.hand*.8);};
   const leg=(th,sk,s,side,tS,sS)=>{const k=rgAdd(J['hp'+s],L(th,side),RG.th*(tS==null?1:tS)),a=rgAdd(k,L(sk,side),RG.sh*(sS==null?1:sS));J['kn'+s]=k;J['an'+s]=a;J['to'+s]=[a[0]+side*1,a[1]+2.2];};
@@ -1493,7 +1504,7 @@ function exReach(J,root,mid,end,tip,target,l1,l2,hint){
   const [m,e]=rgIK(J[root],target,l1,l2,hint||J[mid]);const dx=e[0]-J[end][0],dy=e[1]-J[end][1];J[mid]=m;J[end]=e;if(tip&&J[tip])J[tip]=[J[tip][0]+dx,J[tip][1]+dy];
 }
 function exJoints(name,t){
-  const M=exPoses(name),Q=rgBlend(M._A,M._B,t),J=(Q.f?rgJointsF:rgJoints)(Q),F=!!Q.f;if(M._A.eo)Q.eo=1;if(M._A.prone)Q.prone=1;
+  const M=exPoses(name),Q=rgBlend(M._A,M._B,t);if(M._A.sb)Q.sb=1;const J=(Q.f?rgJointsF:rgJoints)(Q),F=!!Q.f;if(M._A.eo)Q.eo=1;if(M._A.sb)Q.sb=1;if(M._A.prone)Q.prone=1;
   rgPin(J,M._J0,M.pin);
   const legRoot=s=>F?'hp'+s:'hp',armRoot=s=>F?'sh'+s:'sh';
   // ankles on fixed points
@@ -1548,6 +1559,22 @@ ex('Cable One-Arm Reverse-Grip Pushdown',{k:[pushdS,pushdE],p:[...tower(70,6),pu
 ex('Machine Triceps Extension',{k:[{t:12,n:10,ua:42,fa:166,th:82,sk:-14,at:{hp:[40,69]}},{t:12,n:10,ua:42,fa:56,th:82,sk:-14,at:{hp:[40,69]}}],p:[...stool(32,73.5,14),{k:'jpad',a:'sh',b:'el',off:-4.6,e0:-4,e1:4,r:2.8},{k:'rect',x:56,y:58,w:3,h:35,rx:1},DBE('hn',2.2)],feet:{an:[58,AY],an2:[58,AY]}});
 ex('Leverage Machine Iso Row',{k:[{t:16,n:12,ua:72,fa:78,th:84,sk:-14,at:{hp:[38,69]}},{t:6,n:4,ua:-60,fa:100,th:84,sk:-14,at:{hp:[38,69]}}],p:[...stool(30,73.5,14),{k:'rect',x:57,y:36,w:3.6,h:22,rx:1.6},{k:'rect',x:66,y:20,w:3,h:73,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]}});
 ex('Machine Iso-Lateral High Row',{k:[{t:4,n:2,ua:142,fa:148,th:84,sk:-14,at:{hp:[38,69]}},{t:-4,n:-2,ua:-28,fa:140,th:84,sk:-14,at:{hp:[38,69]}}],p:[...stool(30,73.5,14),{k:'roller',x:54,y:63,r:2.8},{k:'rect',x:68,y:2,w:3,h:91,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]}});
+
+// ================= ABS / TRAPS / DELTS ADDITIONS =================
+const crS=P(bridgeS,{t:-90,n:-90,ua:200,fa:20}),crE=P(bridgeS,{t:-60,n:-48,ua:200,fa:20});
+const crGrip=[{h:'hn',to:'hd',dx:-2,dy:0,eh:[1,-1]},{h:'hn2',to:'hd',dx:-2,dy:0,eh:[1,-1]}];
+ex('Crunch',{k:[crS,crE],p:[...mat(4,72)],feet:{an:[58,AY],an2:[58,AY]},grip:crGrip});
+ex('Oblique Crunch',{k:[P(crS,{thS:.55}),P(crE,{thS:.55,t:-64})],p:[...mat(4,72)],feet:{an:[58,AY],an2:[58,AY]},grip:crGrip});
+const dlrB=[{k:'poly',pts:[[16,60],[80,80],[80,83.4],[16,63.4]]},{k:'rect',x:22,y:63,w:2.6,h:30,rx:.6},{k:'rect',x:70,y:80,w:2.6,h:13,rx:.6}];
+ex('Decline Bench Leg Raise',{k:[{t:-73,n:-73,ua:256,fa:250,th:107,sk:107,ft:197,at:{hp:[50,68.6]}},{t:-73,n:-73,ua:256,fa:250,th:186,sk:186,ft:276,at:{hp:[50,68.6]}}],p:dlrB,hands:'start'});
+ex('Leg Raise with Hip Thrust',{k:[{t:-90,n:-90,ua:268,fa:262,th:112,sk:112,ft:202,at:{hp:[50,71.4]}},{t:-68,n:-84,ua:252,fa:246,th:186,sk:186,ft:276,at:{hp:[48,65]}}],p:[...bench(16,75,52)],hands:'start'});
+ex('Parallel Bar Leg Raise',{k:[{t:0,n:0,ua:-6,fa:84,th:4,sk:4,ft:94,at:{hp:[46,56]}},{t:-4,n:0,ua:-6,fa:84,th:92,sk:92,ft:180,at:{hp:[46,56]}}],p:[{k:'rect',x:36,y:20,w:3.6,h:40,rx:1.6},{k:'rect',x:38,y:56,w:3,h:37,rx:1},{k:'jpad',a:'el',b:'wr',off:3,e0:-1,e1:1,r:2}],pin:['el','el2']});
+ex('Cable Side Bend',{k:[P(SF,{sb:1,st:-10,ua:4,fa:4}),P(SF,{sb:1,st:16,ua:4,fa:4})],p:[...tower(8,40),pulley(8,88),CAB(8,88,'hn'),DBE('hn',1.8)],pin:['an','an2']});
+ex('Weighted Side Bend',{k:[P(SF,{sb:1,st:14}),P(SF,{sb:1,st:-10})],p:[DBE('hn2',3.2)],pin:['an','an2']});
+ex('Smith Machine Shrug',{k:[shrS,P(shrS,{shr:6.5})],p:[{k:'rect',x:14,y:6,w:2.6,h:87,rx:.6},{k:'rect',x:72.4,y:6,w:2.6,h:87,rx:.6},{k:'barF',at:'mid',half:30}],pin:['an','an2']});
+ex('Weight Plate One-Arm Shrug',{k:[P(shrS,{ua:8,fa:8}),P(shrS,{ua:8,fa:8,shr:6.5})],p:[{k:'plate',at:'hn',r:5}],pin:['an','an2']});
+ex('Dumbbell One-Arm Front Raise',{k:E_('Dumbbell Front Raise').k,p:[DBE()],pin:['an','an2']});
+ex('Cable One-Arm Reverse Fly',{k:[P(SF,{ua:8,fa:8,ua2:90,fa2:90,uaS2:.1,faS2:.12}),P(SF,{ua:8,fa:8,ua2:88,fa2:92})],p:[...tower(8,10),pulley(8,26),CAB(8,26,'hn2'),DBE('hn2',1.6)],pin:['an','an2']});
 
 return {EXM,exDraw,exSVG,exBox};})();
 const {EXM,exDraw,exSVG,exBox}=EXL;
