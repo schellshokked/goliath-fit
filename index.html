@@ -780,7 +780,10 @@ chest:[
 "Incline Dumbbell Fly|db|2||sh|Bench at about 30 degrees, soft elbows, open wide to a comfortable stretch.",
 "Low-to-High Cable Fly|cb|1|||Pulleys low, sweep the handles up and together in front of your upper chest.",
 "Band Fly|bd|1|||Band anchored behind you at chest height, arms slightly bent, hug the band together.",
-"Kettlebell Floor Fly|kb|1|||Lie on the floor, bells over your chest, open until the upper arms touch the floor."],
+"Kettlebell Floor Fly|kb|1|||Lie on the floor, bells over your chest, open until the upper arms touch the floor.",
+"Leverage Incline Chest Press|mc|1|c|sh|Seat set so the handles start at upper chest. Press up and out, don't lock out hard.",
+"Leverage Decline Chest Press|mc|1|c|sh|Handles at lower chest. Press forward and down, shoulders stay back.",
+"Machine Fly|mc|1||sh|Arms nearly straight with soft elbows. Bring the handles together in front, open to a comfortable stretch."],
 shoulders:[
 "Overhead Barbell Press|bb|2|c|sh,lb,nk|Squeeze the glutes, press, push your head through at the top.",
 "Seated Dumbbell Press|db|1|c|sh|Back supported, press to just short of lockout.",
@@ -809,7 +812,8 @@ biceps:[
 "Concentration Curl|db|1|||Elbow braced on the inner thigh, slow lowering.",
 "Band Curl|bd|1|||Stand on the band and squeeze hard at the top.",
 "Bayesian Cable Curl|cb|1||sh|Face away from a low pulley, arm behind you, curl from a full stretch.",
-"Kettlebell Curl|kb|1|||Hold the handle, elbows pinned, curl and squeeze."],
+"Kettlebell Curl|kb|1|||Hold the handle, elbows pinned, curl and squeeze.",
+"Cable One-Arm High Curl|cb|1|||Pulley at shoulder height, arm out to the side. Curl the handle toward your ear, elbow stays put."],
 triceps:[
 "Close-Grip Bench Press|bb|2|cs|sh,el|Hands shoulder-width, elbows tucked, bar to the lower chest.",
 "Rope Pushdown|cb|1|||Elbows fixed. Split the rope at the bottom.",
@@ -821,7 +825,9 @@ triceps:[
 "Bench Dip|bw|1||sh|Hands on a bench behind you, lower to 90° at the elbow.",
 "Band Pushdown|bd|1|||Anchor the band high and lock out each rep.",
 "Dumbbell Triceps Kickback|db|1|||Hinge forward, upper arms tight to your sides, straighten the elbows fully.",
-"Kettlebell Overhead Triceps Extension|kb|1||sh,el|Hold the bell by the horns overhead, lower behind your head, press up."],
+"Kettlebell Overhead Triceps Extension|kb|1||sh,el|Hold the bell by the horns overhead, lower behind your head, press up.",
+"Cable One-Arm Reverse-Grip Pushdown|cb|1|||Palm up on a single handle, elbow pinned to your side, press down to a straight arm.",
+"Machine Triceps Extension|mc|1||el|Upper arms flat on the pad, push the handles down until the elbows are straight."],
 forearms:[
 "Farmer's Carry|db|1|c||Heavy dumbbells, tall posture, short quick steps.",
 "Dumbbell Wrist Curl|db|1||el|Forearms on thighs, palms up, roll the weight to your fingertips.",
@@ -869,7 +875,8 @@ upperback:[
 "Reverse Pec Deck|mc|1|||Arms nearly straight, sweep back to the line of the body.",
 "Prone T-Raise|bw|1|||Face down, arms out in a T, thumbs up, lift and squeeze the shoulder blades.",
 "Band Face Pull|bd|1|||Band anchored at face height, pull to your forehead with the elbows high.",
-"Prone Dumbbell Reverse Fly|db|1|||Chest on an incline bench, sweep light dumbbells out to the sides."],
+"Prone Dumbbell Reverse Fly|db|1|||Chest on an incline bench, sweep light dumbbells out to the sides.",
+"Leverage Machine Iso Row|mc|1|c||Chest on the pad, pull each handle back to your ribs and squeeze the shoulder blades."],
 lats:[
 "Pull-Up|bw|2|c|sh|Start from a dead hang, drive the elbows to your back pockets.",
 "Lat Pulldown|cb|1|c||Slight lean back, pull the bar to the top of the chest.",
@@ -882,7 +889,8 @@ lats:[
 "Single-Arm Cable Row|cb|1|c||Kneel or stand, reach long, then pull the elbow to your hip.",
 "Dumbbell Pullover|db|1||sh|Lie across a bench, lower the dumbbell behind your head with soft elbows.",
 "Band Straight-Arm Pulldown|bd|1|||Band anchored high, arms straight, sweep down to your thighs.",
-"Kettlebell Pullover|kb|1||sh|Lie on the floor, bell over your chest, lower it behind your head with soft elbows."],
+"Kettlebell Pullover|kb|1||sh|Lie on the floor, bell over your chest, lower it behind your head with soft elbows.",
+"Machine Iso-Lateral High Row|mc|1|c||Thighs under the pad, pull the handles down and back to your chest, elbows driving down."],
 lowerback:[
 "Romanian Deadlift|bb|2|c|lb,pg|Push the hips back, bar slides down the thighs, flat back.",
 "Conventional Deadlift|bb|3|c|lb|Bar over midfoot, wedge into it, push the floor away.",
@@ -976,7 +984,7 @@ for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s
 const TIMED={'Plank':'30–60','Side Plank':'20–45','Hollow Body Hold':'20–40','Dead Hang':'20–45',"Farmer's Carry":'30–45','Suitcase Carry':'30–45','Kettlebell Suitcase Carry':'30–45','Kettlebell Bottoms-Up Hold':'20–30','Superman Hold':'20–30','Copenhagen Plank':'15–30','Jump Rope':'45–60'};
 const PER_SIDE=new Set(['Side Plank','Copenhagen Plank','Suitcase Carry','Kettlebell Suitcase Carry','Kettlebell Bottoms-Up Hold']);
 const isTimed=n=>!!TIMED[n];
-const ISO_NEW=new Set(["Incline Dumbbell Fly", "Low-to-High Cable Fly", "Band Fly", "Kettlebell Floor Fly", "Dumbbell Front Raise", "Band Lateral Raise", "Machine Lateral Raise", "Cable Rear Delt Fly", "Kettlebell Lateral Raise", "Bayesian Cable Curl", "Kettlebell Curl", "Dumbbell Triceps Kickback", "Kettlebell Overhead Triceps Extension", "Band Shrug", "Kettlebell Shrug", "Prone T-Raise", "Band Face Pull", "Prone Dumbbell Reverse Fly", "Band Straight-Arm Pulldown", "Kettlebell Pullover", "Reverse Nordic", "Cable Hip Abduction"]);
+const ISO_NEW=new Set(["Leverage Incline Chest Press","Leverage Decline Chest Press","Machine Fly","Cable One-Arm High Curl","Cable One-Arm Reverse-Grip Pushdown","Machine Triceps Extension","Leverage Machine Iso Row","Machine Iso-Lateral High Row","Incline Dumbbell Fly", "Low-to-High Cable Fly", "Band Fly", "Kettlebell Floor Fly", "Dumbbell Front Raise", "Band Lateral Raise", "Machine Lateral Raise", "Cable Rear Delt Fly", "Kettlebell Lateral Raise", "Bayesian Cable Curl", "Kettlebell Curl", "Dumbbell Triceps Kickback", "Kettlebell Overhead Triceps Extension", "Band Shrug", "Kettlebell Shrug", "Prone T-Raise", "Band Face Pull", "Prone Dumbbell Reverse Fly", "Band Straight-Arm Pulldown", "Kettlebell Pullover", "Reverse Nordic", "Cable Hip Abduction"]);
 const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise','Single-Leg Calf Press','Walking Lunge','Cable Kickback','Cable Hip Abduction','Cable Hip Adduction','Side-Lying Adduction','Cossack Squat','Copenhagen Plank','Barbell Split Squat','Single-Leg Hack Squat','Goblet Split Squat','Kettlebell Split Squat','Band Split Squat','Cable Split Squat','Single-Leg Seated Leg Curl','Cable Single-Leg Romanian Deadlift','Single-Leg Ball Leg Curl','Single-Leg Seated Calf Raise','Single-Leg Calf Raise','Single-Leg Cable Calf Raise']);
 const isUni=n=>UNI.has(n);
 const UNI_OF={'Back Squat':'Barbell Split Squat','Front Squat':'Barbell Split Squat','Hack Squat':'Single-Leg Hack Squat','Leg Press':'Single-Leg Leg Press',
@@ -1524,6 +1532,17 @@ function exSVG(name,t,hi,label){
   if(!EXM[name])return '<svg></svg>';const [x,y,w,h]=exBox(name);
   return `<svg viewBox="${f2(x)} ${f2(y)} ${f2(w)} ${f2(h)}" role="img" aria-label="${label||name}"><line x1="${f2(x+1)}" y1="${FLOOR}" x2="${f2(x+w-1)}" y2="${FLOOR}" class="mx-f"/><g class="mx-body">${exDraw(name,t,hi)}</g></svg>`;
 }
+
+// ================= MACHINE & ONE-ARM CABLE ADDITIONS =================
+const lvFrame=x=>({k:'rect',x,y:6,w:3.4,h:87,rx:1});
+ex('Leverage Incline Chest Press',{k:[incS,P(incE,{ua:-14})],p:[...incline(50,73.5,32,48,13),lvFrame(16),DBE('hn',2.4)],feet:{an:[73,AY],an2:[73,AY]},lin:['hn','hn2']});
+ex('Leverage Decline Chest Press',{k:[{t:-10,n:-6,ua:-52,fa:66,th:84,sk:-12,at:{hp:[40,69]}},{t:-10,n:-6,ua:58,fa:58,th:84,sk:-12,at:{hp:[40,69]}}],p:[...stool(32,73.5,14,34),{k:'rect',x:72,y:30,w:3.4,h:63,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]},lin:['hn','hn2']});
+ex('Machine Fly',{k:[P(SEATF,{ua:86,fa:92}),P(SEATF,{ua:88,fa:90,uaS:.14,faS:.16})],p:[{k:'rect',x:39,y:31,w:11.6,h:42,rx:2},{k:'rect',x:34,y:69,w:22,h:3.4},{k:'rect',x:43.5,y:72.4,w:2.6,h:20.6,rx:.6},DBE('hn',2),DBE('hn2',2)],pin:['an','an2']});
+ex('Cable One-Arm High Curl',{k:[P(SF,{ua:8,fa:8,ua2:88,fa2:92}),P(SF,{ua:8,fa:8,ua2:88,fa2:236})],p:[...tower(92,10),pulley(92,30),CAB(92,30,'hn2'),DBE('hn2',1.8)],pin:['an','an2']});
+ex('Cable One-Arm Reverse-Grip Pushdown',{k:[pushdS,pushdE],p:[...tower(70,6),pulley(70,9),CAB(70,9),DBE('hn',1.8)],pin:['an','an2']});
+ex('Machine Triceps Extension',{k:[{t:12,n:10,ua:42,fa:166,th:82,sk:-14,at:{hp:[40,69]}},{t:12,n:10,ua:42,fa:56,th:82,sk:-14,at:{hp:[40,69]}}],p:[...stool(32,73.5,14),{k:'jpad',a:'sh',b:'el',off:-4.6,e0:-4,e1:4,r:2.8},{k:'rect',x:56,y:58,w:3,h:35,rx:1},DBE('hn',2.2)],feet:{an:[58,AY],an2:[58,AY]}});
+ex('Leverage Machine Iso Row',{k:[{t:16,n:12,ua:72,fa:78,th:84,sk:-14,at:{hp:[38,69]}},{t:6,n:4,ua:-60,fa:100,th:84,sk:-14,at:{hp:[38,69]}}],p:[...stool(30,73.5,14),{k:'rect',x:57,y:36,w:3.6,h:22,rx:1.6},{k:'rect',x:66,y:20,w:3,h:73,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]}});
+ex('Machine Iso-Lateral High Row',{k:[{t:4,n:2,ua:142,fa:148,th:84,sk:-14,at:{hp:[38,69]}},{t:-4,n:-2,ua:-28,fa:140,th:84,sk:-14,at:{hp:[38,69]}}],p:[...stool(30,73.5,14),{k:'roller',x:54,y:63,r:2.8},{k:'rect',x:68,y:2,w:3,h:91,rx:1},DBE('hn',2.4)],feet:{an:[58,AY],an2:[58,AY]}});
 
 return {EXM,exDraw,exSVG,exBox};})();
 const {EXM,exDraw,exSVG,exBox}=EXL;
