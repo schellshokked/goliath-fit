@@ -527,6 +527,11 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .ib{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:15px;display:grid;place-items:center;padding:0}
 .ib:disabled{opacity:.3;cursor:default}
 .bit-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bper{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.bper-row{display:flex;flex-wrap:wrap;gap:8px}
+.bps{display:flex;flex-direction:column;align-items:center;gap:3px}.bps small{font-size:11px;color:var(--muted)}
+.bps input{width:52px;text-align:center;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:7px 4px;font:600 14px var(--f-mono)}
+.set.pr{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.set.pr small{font-size:10px;font-weight:600;margin-top:2px;opacity:.85}
 .stp{display:inline-flex;align-items:center;gap:6px}
 .stp b{font-family:var(--f-mono);font-size:17px;min-width:18px;text-align:center}
 .stp small,.bf small{font-size:12px;color:var(--muted)}
@@ -1001,7 +1006,7 @@ const secTxt=n=>TIMED[n]+' s'+(PER_SIDE.has(n)?' / side':'');
 // what to print for an exercise's prescription; timed moves always read in seconds
 const topSec=n=>+String(TIMED[n]).split('–').pop();
 function doseOf(it,name,sep){name=name||it.e.name;const r=doseOf0(it,name,sep);return isUni(name)&&!isTimed(name)?r+' / leg':r;}
-function doseOf0(it,name,sep){name=name||it.e.name;sep=sep||' × ';if(isTimed(name))return `${it.sets}${sep}${/\ds\b|\d s\b/.test(String(it.reps))?it.reps:secTxt(name)}`;return it.pyr?it.pyr:`${it.sets}${sep}${it.reps}`;}
+function doseOf0(it,name,sep){name=name||it.e.name;sep=sep||' × ';if(isTimed(name))return `${it.sets}${sep}${/\ds\b|\d s\b/.test(String(it.reps))?it.reps:secTxt(name)}`;return it.pyr?`${it.sets}${sep}${it.pyr.replace(/ \/ /g,',')}`:`${it.sets}${sep}${it.reps}`;}
 // ---------- exercise figure rig ----------
 // A jointed figure with fixed human proportions, drawn in the body map's style. Poses are joint angles, so limbs never
 // stretch, and a rep is played by turning the joints from the start pose to the finish pose. Hands and feet that stay
@@ -2807,6 +2812,9 @@ function altsByMedium(orig,shown){
 }
 let SUBS=lget('ra-subs',null);if(!SUBS||SUBS.date!==today())SUBS={date:today(),map:{}};
 const saveSubs=()=>lset('ra-subs',{date:today(),map:SUBS.map});
+const repsList=r=>String(r||'').split(/[\/,]/).map(v=>v.trim()).filter(Boolean);
+const isPerSet=x=>!isTimed(x.n)&&repsList(x.reps).length>1;
+function fitPer(x){if(!isPerSet(x))return;const L=repsList(x.reps);while(L.length<x.sets)L.push(L[L.length-1]);L.length=x.sets;x.reps=L.join('/');if(L.length<2)x.reps=L[0]||'10';}
 function topReps(it){return Math.max(...(String(it.pyr||it.reps).match(/\d+/g)||[10]).map(Number));}
 function midReps(it){const n=(String(it.pyr||it.reps).match(/\d+/g)||[10]).map(Number);return Math.round((Math.min(...n)+Math.max(...n))/2);}
 const cvU=(v,u)=>!u||u===GP.unit?v:(u==='kg'?v/0.453592:v*0.453592);
@@ -3059,8 +3067,8 @@ function renderGym(){
       ${isSub?`<div class="g-sub"><span>Stand-in for <b>${it.e.name}</b> today</span><button class="chip sm" data-gkeep="${esc(k)}">Keep for future workouts</button></div>`:''}
       <div class="g-row">
         <div class="g-w"><input id="w-${di}-${slug(ex.name)}" data-wname="${esc(ex.name)}" type="number" inputmode="decimal" placeholder="${ph||'wt'}" value="${last?esc(last.w):''}" aria-label="Weight for ${esc(ex.name)}"><span>${u}${!isSub&&it.sw&&it.sw.ph?' / hand':''}</span></div>
-        <div class="g-w r"><input data-rname="${esc(ex.name)}" type="number" inputmode="numeric" placeholder="${isTimed(ex.name)?topSec(ex.name):tg&&tg.r?tg.r:topReps(it)}" value="${lastToday&&last.r?esc(last.r):''}" aria-label="${isTimed(ex.name)?'Seconds':'Reps'} for ${esc(ex.name)}"><span>${isTimed(ex.name)?'sec':'reps'}</span></div>
-        <div class="sets">${[...Array(it.sets).keys()].map(i=>`<button class="set ${CHECKS.has(k+'|'+i)?'done':''}" data-set="${esc(k)}|${i}" data-rest="${isLastInBlock?it.rest:0}" aria-label="Set ${i+1}">${i+1}</button>`).join('')}</div>
+        <div class="g-w r"><input data-rname="${esc(ex.name)}" type="number" inputmode="numeric" placeholder="${isTimed(ex.name)?topSec(ex.name):it.pyr&&!isSub?((L=>(L[[...Array(it.sets).keys()].find(i=>!CHECKS.has(k+'|'+i))??0]||'').replace(/\D.*$/,'')||topReps(it))(repsList(it.pyr))):tg&&tg.r?tg.r:topReps(it)}" value="${lastToday&&last.r?esc(last.r):''}" aria-label="${isTimed(ex.name)?'Seconds':'Reps'} for ${esc(ex.name)}"><span>${isTimed(ex.name)?'sec':'reps'}</span></div>
+        <div class="sets">${[...Array(it.sets).keys()].map(i=>{const pr=it.pyr&&!isTimed(ex.name)?repsList(it.pyr)[i]:'';return `<button class="set ${pr?'pr':''} ${CHECKS.has(k+'|'+i)?'done':''}" data-set="${esc(k)}|${i}" data-rest="${isLastInBlock?it.rest:0}" aria-label="Set ${i+1}${pr?', '+pr+' reps':''}">${i+1}${pr?`<small>×${pr}</small>`:''}</button>`;}).join('')}</div>
       </div>
       <div class="g-est" data-est="${slug(ex.name)}">${estHTML(ex,last?last.w:'',lastToday&&last.r?last.r:'')}</div>
       <div class="g-meta"><span>${isLastInBlock?'Rest '+fmtRest(it.rest):'Go straight to the next exercise'}</span>${isTimed(ex.name)?(last&&last.r?`<span>· last time ${last.w?esc(last.w)+' '+u+', ':''}${esc(last.r)} s</span>`:''):last&&last.w!=null?`<span>· last time ${esc(last.w)} ${u}${last.r?' × '+esc(last.r):''}</span>`:''}${tg?`<span>· target ~${tg.w} ${u}${tg.r?' × '+tg.r:''}</span>`:(!last&&ph?`<span>· start ~${ph} ${u}</span>`:'')}${tg&&tg.flag==='pain'?'<span class="tag warn">Pain last time · hold weight</span>':''}${tg&&tg.r?'<span class="tag warn">Weight capped · more reps</span>':''}${flags.map(x=>`<span class="tag ${x.k==='s'?'spot':x.k==='t'?'':'plan'}">${x.t.replace(/^Don't let your (.+) take over$/,"Watch the $1")}</span>`).join('')}</div>
@@ -3138,8 +3146,9 @@ function daysToBlocks(d,setsFor,firstNote){
   d.items.forEach((x,i)=>{
     const e=findEx(x.g,x.n);if(!e)return;
     const it={e,kind:e.c?'c':'i',main:false,sets:setsFor(x.sets),reps:x.reps,rest:x.rest,notes:x.note?[{k:'',t:'Your note',d:x.note}]:[],prio:false};
-    const pp=String(x.reps||'').split('/').map(v=>v.trim()).filter(Boolean);
-    if(pp.length>1){it.pyr=pp.join(' / ');it.sets=pp.length;it.notes.push({k:'t',t:'Pyramid',d:'Add weight each set as the reps drop.'});}
+    const pp=isTimed(x.n)?[]:repsList(x.reps);
+    if(pp.length>1){it.pyr=pp.join(' / ');it.sets=pp.length;const nn=pp.map(v=>+(v.match(/\d+/)||[0])[0]);const down=nn.every((v,k)=>!k||v<=nn[k-1])&&nn[0]>nn[nn.length-1],up=nn.every((v,k)=>!k||v>=nn[k-1])&&nn[0]<nn[nn.length-1];
+      it.notes.push(down?{k:'t',t:'Pyramid',d:'Add weight each set as the reps drop.'}:up?{k:'t',t:'Reverse pyramid',d:'Start heavy, then lighten the weight as the reps climb.'}:{k:'t',t:'Reps per set',d:'Each set has its own rep target. Pick a weight that fits each one.'});}
     if(x.tech==='drop')it.notes.push({k:'t',t:'Drop set',d:'On the last set, drop the weight about 25% and keep going. Do it twice.'});
     if(open){open.items.push(it);it.sets=open.items[0].sets;if(!x.ss||open.items.length>=3)open=null;return;}
     if(x.ss&&i<d.items.length-1){open={type:'pair',items:[it]};blocks.push(open);return;}
@@ -3700,11 +3709,12 @@ function renderBuildTab(){
       ${moveOf(e.name)?`<button class="how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}">${S.bHow===e.name?'Hide diagram':'Show how ›'}</button>${S.bHow===e.name?moveHTML(e.name):''}`:''}
       <div class="bit-ctl">
         <span class="stp"><button class="ib" data-bset="${i}|-1" aria-label="Fewer sets">−</button><b>${x.sets}</b><small>sets</small><button class="ib" data-bset="${i}|1" aria-label="More sets">+</button></span>
-        <label class="bf"><input id="breps-${i}" data-breps="${i}" value="${esc(x.reps)}" maxlength="16"  title="${isTimed(x.n)?'Seconds, e.g. 30–45 s':'Use slashes for a pyramid, e.g. 12/10/8/6'}" aria-label="${isTimed(x.n)?'Seconds':'Reps'} for ${esc(e.name)}"><small>${isTimed(x.n)?'time':'reps'}</small></label>
+        ${isPerSet(x)?'':`<label class="bf"><input id="breps-${i}" data-breps="${i}" value="${esc(x.reps)}" maxlength="16"  title="${isTimed(x.n)?'Seconds, e.g. 30–45 s':'One range for every set, e.g. 8–12'}" aria-label="${isTimed(x.n)?'Seconds':'Reps'} for ${esc(e.name)}"><small>${isTimed(x.n)?'time':'reps'}</small></label>`}
         <label class="bf"><select id="brest-${i}" data-brest="${i}" aria-label="Rest for ${esc(e.name)}">${RESTS.map(r=>`<option value="${r}" ${+x.rest===r?'selected':''}>${fmtRest(r)}</option>`).join('')}</select><small>rest</small></label>
         ${i<d.items.length-1?`<button class="chip sm ${x.ss?'on':''}" data-bss="${i}" aria-pressed="${!!x.ss}">${x.ss?'Superset ✓':'Superset with next'}</button>`:''}
         <button class="chip sm ${x.tech==='drop'?'on':''}" data-bdrop="${i}" aria-pressed="${x.tech==='drop'}">${x.tech==='drop'?'Drop set ✓':'Drop set'}</button>
-      </div></div>`;}).join('')}</div>`:`<div class="empty" style="text-align:left">No exercises yet. Add them one at a time or start from a template.</div>`}
+      </div>
+      ${isTimed(x.n)?'':`<div class="bper"><button class="chip sm ${isPerSet(x)?'on':''}" data-bper="${i}" aria-pressed="${isPerSet(x)}">${isPerSet(x)?'Reps per set ✓':'Reps per set'}</button>${isPerSet(x)?`<div class="bper-row">${repsList(x.reps).map((v,k)=>`<label class="bps"><small>Set ${k+1}</small><input data-bpset="${i}|${k}" value="${esc(v)}" maxlength="6" inputmode="text" aria-label="Set ${k+1} reps for ${esc(e.name)}"></label>`).join('')}</div>`:''}</div>`}</div>`;}).join('')}</div>`:`<div class="empty" style="text-align:left">No exercises yet. Add them one at a time or start from a template.</div>`}
     <div class="bpick-wrap">${S.bPick?renderPicker(C):`<button class="btn" data-bpick="1">+ Add exercise</button>`}</div>
     ${d&&d.items.length?'':(tplDefaults(),`<div class="tplrow"><div class="eyebrow">Start from a template</div>
       <div class="field"><label>Workout type</label><div class="chips">${TTYPE.map(([k,n])=>`<button class="chip sm ${A.tplType===k?'on':''}" data-btype="${k}" aria-pressed="${A.tplType===k}">${n}</button>`).join('')}</div><span class="hint" style="text-align:left;font-size:13px">${TTYPE.find(x=>x[0]===A.tplType)[2]}.</span></div>
@@ -3734,6 +3744,8 @@ function renderPicker(C){
   </div>`;
 }
 function bRender(){const y=scrollY;renderBuildTab();window.scrollTo(0,y);}
+let bpSel=null;document.addEventListener('focusin',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('[data-bpset]')){bpSel=t;try{t.select();}catch(e){}}});document.addEventListener('mouseup',ev=>{if(bpSel&&ev.target===bpSel){ev.preventDefault();}bpSel=null;});document.addEventListener('touchend',ev=>{if(bpSel&&ev.target===bpSel){setTimeout(()=>{try{bpSel&&bpSel.select();}catch(e){}bpSel=null;},0);}});
+function bMutSoft(fn){fn(custDays());save();rebuild();setTimeout(()=>{const a=document.activeElement,ds=a&&a.dataset||{};const key=['bpset','breps','brest'].filter(k=>ds[k]!=null).map(k=>`[data-${k}="${ds[k]}"]`)[0];bRender();if(key){const n=document.querySelector(key);if(n){n.focus({preventScroll:true});try{n.select&&n.select();}catch(e){}}}},0);}
 function bMut(fn){fn(custDays());save();rebuild();bRender();}
 function bMutB(fn){const b=curBuild();if(!b)return;fn(b);save();rebuild();bRender();}
 // every place an exercise can go: build, phase, day
@@ -3757,7 +3769,7 @@ document.addEventListener('click',ev=>{
   }
   if(t.dataset.bnew){
     let b;
-    if(t.dataset.bnew==='copy'){b=newBuild('week');b.name='Suggested plan, my way';b.phases[0].days=PLAN.days_.map(pd=>({id:uid('d'),name:pd.name,items:pd.blocks.flatMap(bl=>bl.items.map((it,j)=>({n:it.e.name,g:it.e.g,sets:it.sets,reps:it.pyr?String(it.reps):it.reps,rest:it.rest,ss:bl.items.length>1&&j<bl.items.length-1})))}));}
+    if(t.dataset.bnew==='copy'){b=newBuild('week');b.name='Suggested plan, my way';b.phases[0].days=PLAN.days_.map(pd=>({id:uid('d'),name:pd.name,items:pd.blocks.flatMap(bl=>bl.items.map((it,j)=>({n:it.e.name,g:it.e.g,sets:it.sets,reps:it.pyr?it.pyr.replace(/ \/ /g,'/'):it.reps,rest:it.rest,ss:bl.items.length>1&&j<bl.items.length-1})))}));}
     else b=newBuild(t.dataset.bnew);
     S.bId=b.id;S.bPh=0;S.bDay=0;S.bPick=t.dataset.bnew!=='copy';S.bConfirmDel=false;S.bDelB=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);return;
   }
@@ -3814,6 +3826,9 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bhow){S.bHow=S.bHow===t.dataset.bhow?null:t.dataset.bhow;bRender();return;}
   if(t.dataset.btype){A.tplType=t.dataset.btype;save();bRender();return;}
   if(t.dataset.btime){A.tplMins=+t.dataset.btime;save();bRender();return;}
+  if(t.dataset.bper!=null){bMut(d=>{const x=d[S.bDay].items[+t.dataset.bper];
+    if(isPerSet(x)){const n=repsList(x.reps).map(v=>+(v.match(/\d+/)||[0])[0]).filter(Boolean);x.reps=n.length?(Math.min(...n)===Math.max(...n)?String(n[0]):Math.min(...n)+'–'+Math.max(...n)):'10';}
+    else{const n=Math.max(2,x.sets||3);x.sets=n;const r=String(x.reps||'10');const m=r.match(/\d+/g);const v=m&&m.length>1?String(Math.round((+m[0]+ +m[1])/2)):(m?m[0]:'10');x.reps=Array(n).fill(v).join('/');}});return;}
   if(t.dataset.bdrop!=null){bMut(d=>{const x=d[S.bDay].items[+t.dataset.bdrop];if(x.tech==='drop')delete x.tech;else x.tech='drop';});return;}
   if(t.dataset.bpat){S.bPat=S.bPat===t.dataset.bpat?null:t.dataset.bpat;const cb=curBuild();S.bPatRev=!!(S.bPat&&cb&&cb.pattern===S.bPat&&cb.patternRev);bRender();return;}
   if(t.dataset.bpatrev){S.bPatRev=!S.bPatRev;bRender();return;}
@@ -3824,7 +3839,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bpg){S.bPickG=t.dataset.bpg;bRender();return;}
   if(t.dataset.bshowall){S.bShowAll=!S.bShowAll;bRender();return;}
   if(t.dataset.badd){const e=findEx(t.dataset.badg,t.dataset.badd);if(!e)return;bMut(d=>{const day=d[S.bDay];const j=day.items.findIndex(x=>x.n===e.name);if(j>=0)day.items.splice(j,1);else day.items.push(newItem(e));});return;}
-  if(t.dataset.bset){const [i,dv]=t.dataset.bset.split('|').map(Number);bMut(d=>{const L=d[S.bDay].items;const x=L[i];x.sets=Math.min(10,Math.max(1,x.sets+dv));let j=i;while(j>0&&L[j-1].ss){j--;L[j].sets=x.sets;}j=i;while(L[j].ss&&L[j+1]){j++;L[j].sets=x.sets;}});return;}
+  if(t.dataset.bset){const [i,dv]=t.dataset.bset.split('|').map(Number);bMut(d=>{const L=d[S.bDay].items;const x=L[i];x.sets=Math.min(10,Math.max(1,x.sets+dv));fitPer(x);let j=i;while(j>0&&L[j-1].ss){j--;L[j].sets=x.sets;fitPer(L[j]);}j=i;while(L[j].ss&&L[j+1]){j++;L[j].sets=x.sets;fitPer(L[j]);}});return;}
   if(t.dataset.bup!=null||t.dataset.bdown!=null){const i=+(t.dataset.bup??t.dataset.bdown),j=t.dataset.bup!=null?i-1:i+1;bMut(d=>{const L=d[S.bDay].items;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];});return;}
   if(t.dataset.bdel!=null){bMut(d=>{const L=d[S.bDay].items;L.splice(+t.dataset.bdel,1);if(L.length)L[L.length-1].ss=false;});return;}
   if(t.dataset.bss!=null){bMut(d=>{const L=d[S.bDay].items,i=+t.dataset.bss,x=L[i];x.ss=!x.ss;if(x.ss&&L[i+1])L[i+1].sets=x.sets;});return;}
@@ -3954,8 +3969,9 @@ document.addEventListener('keydown',ev=>{
 document.addEventListener('change',ev=>{
   const t=ev.target;
   if(t.id==='restoreIn'&&t.files&&t.files[0]){restore(t.files[0]);t.value='';return;}
-  if(t.dataset&&t.dataset.breps!=null){const v=t.value.trim()||'10';bMut(d=>{d[S.bDay].items[+t.dataset.breps].reps=v;});return;}
-  if(t.dataset&&t.dataset.brest!=null){bMut(d=>{d[S.bDay].items[+t.dataset.brest].rest=+t.value;});return;}
+  if(t.dataset&&t.dataset.breps!=null){const v=t.value.trim().replace(/\s*[,\/]\s*/g,'/')||'10';bMutSoft(d=>{const x=d[S.bDay].items[+t.dataset.breps];x.reps=v;if(isPerSet(x))x.sets=Math.min(10,repsList(v).length);});return;}
+  if(t.dataset&&t.dataset.bpset!=null){const [i,k]=t.dataset.bpset.split('|').map(Number);const v=t.value.trim().replace(/[,\/]/g,'')||'10';bMutSoft(d=>{const x=d[S.bDay].items[i];const L=repsList(x.reps);L[k]=v;x.reps=L.join('/');});return;}
+  if(t.dataset&&t.dataset.brest!=null){bMutSoft(d=>{d[S.bDay].items[+t.dataset.brest].rest=+t.value;});return;}
   if(t.dataset&&t.dataset.bname){bMut(d=>{d[S.bDay].name=t.value.trim()||('Day '+(S.bDay+1));});return;}
   if(t.dataset&&t.dataset.btitle){bMutB(b=>{b.name=t.value.trim()||KIND_N[b.kind];});return;}
   if(t.dataset&&t.dataset.bphname){bMutB(b=>{b.phases[S.bPh].name=t.value.trim()||('Phase '+(S.bPh+1));});return;}
