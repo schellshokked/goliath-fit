@@ -3980,7 +3980,7 @@ document.addEventListener('input',ev=>{
 builds();
 if(location.hash==='#gym')S.tab='gym';
 rebuild();render();
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
+if('serviceWorker' in navigator&&location.protocol!=='file:'&&!window.GOLIATH_NATIVE){
   const t0=Date.now(),had=!!navigator.serviceWorker.controller;let reloaded=false;
   // a new version took over right after opening: reload once so the new code runs now, not next launch
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&Date.now()-t0<15000&&!S.review){reloaded=true;location.reload();}});

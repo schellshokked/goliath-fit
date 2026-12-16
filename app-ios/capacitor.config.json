@@ -1,0 +1,8 @@
+{
+  "appId": "com.schellshokked.goliath",
+  "appName": "Goliath",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}

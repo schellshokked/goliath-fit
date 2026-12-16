@@ -80,6 +80,17 @@
     paintAvatar(); paintStatus();
     window.dispatchEvent(new CustomEvent('goliath:signin', {detail: u}));
   }
+  // the iPhone app has no web address of its own, so email links (confirm, reset password) open the website
+  const SITE = window.GOLIATH_NATIVE ? 'https://goliath-fit.vercel.app/' : location.origin + location.pathname;
+  let delAsk = false;
+  async function deleteAccount(){
+    const b = menu.querySelector('[data-acct="delyes"]'); if (b){ b.disabled = true; b.textContent = 'Deleting…'; }
+    const {error} = await sb.functions.invoke('goliath-delete-account', {method: 'POST'});
+    if (error){ if (b){ b.disabled = false; b.textContent = 'Delete my account'; } toast('Could not delete your account. Check your connection and try again.'); return; }
+    clearTimeout(pending); pending = null; try { await sb.auth.signOut({scope: 'local'}); } catch (e) {}
+    closeMenu(); user = null; paintAvatar(); window.dispatchEvent(new CustomEvent('goliath:signout')); clearLocal(); localStorage.removeItem(OWNER); resetView(); showGate('in');
+    toast('Your account and all its data were deleted.');
+  }
   async function signOut(){
     if (pending) await pushNow();
     await sb.auth.signOut();
@@ -120,6 +131,11 @@
   .acct-menu .st.warn i{background:var(--yellow)}
   .acct-menu .mi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px 0;font-weight:600;font-size:15px}
   .acct-menu .mi.out{color:var(--red)}
+  .acct-menu .del-mi{font-size:13px;font-weight:500;color:var(--muted)}
+  .acct-menu .del-ask{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px;font-size:13.5px;color:var(--muted)}
+  .acct-menu .del-ask b{color:var(--red);font-size:15px}
+  .acct-menu .del-ask .row{display:flex;gap:8px;flex-wrap:wrap}
+  .acct-menu .del-ask .del{background:var(--red);border-color:var(--red);color:#fff}
   .acct-menu .nm{display:flex;gap:6px}
   .acct-menu .nm input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:8px 10px;font:600 15px var(--f-body)}`;
   document.head.appendChild(css);
@@ -165,12 +181,12 @@
         if (error) return fail(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you, then sign in.' : 'That email and password do not match. Try again or reset your password.');
         await onSignedIn(data.user);
       } else if (mode === 'up'){
-        const {data, error} = await sb.auth.signUp({email, password: pass, options: {data: {name}, emailRedirectTo: location.origin + location.pathname}});
+        const {data, error} = await sb.auth.signUp({email, password: pass, options: {data: {name}, emailRedirectTo: SITE}});
         if (error) return fail(/registered|exists/i.test(error.message) ? 'There is already an account with that email. Sign in instead.' : error.message);
         if (data.session) await onSignedIn(data.user);
         else { mode = 'in'; note = {k:'ok', t:'Account created. Check your email and tap the confirmation link, then sign in.'}; paintGate(); }
       } else if (mode === 'reset'){
-        const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+        const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: SITE});
         if (error) return fail(error.message);
         mode = 'in'; note = {k:'ok', t:'If that email has an account, a reset link is on its way. Open it on this device.'}; paintGate();
       } else if (mode === 'newpw'){
@@ -203,11 +219,12 @@
       ${nm ? '' : `<form class="nm" data-acctname="1"><input id="acctName" placeholder="First name" maxlength="40" autocomplete="given-name" aria-label="First name"><button class="chip sm ink on" type="submit">Save</button></form>`}
       <button class="mi" data-acct="notif">Notifications</button>
       <button class="mi" data-acct="pw">Change password</button>
-      <button class="mi out" data-acct="out">Sign out</button>`;
+      <button class="mi out" data-acct="out">Sign out</button>
+      ${delAsk ? `<div class="del-ask" role="alert"><b>Delete your account?</b><span>This permanently deletes your account, plans, workouts, friends and messages. It can't be undone.</span><div class="row"><button class="chip sm del" data-acct="delyes">Delete my account</button><button class="chip sm" data-acct="delno">Keep it</button></div></div>` : `<button class="mi del-mi" data-acct="del">Delete account</button>`}`;
     menu.hidden = false; paintStatus();
     const b = document.getElementById('avatarBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   }
-  function closeMenu(){ menu.hidden = true; const b = document.getElementById('avatarBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  function closeMenu(){ delAsk = false; menu.hidden = true; const b = document.getElementById('avatarBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
   document.addEventListener('click', e => {
     if (e.target.closest('#avatarBtn')){ menu.hidden ? openMenu() : closeMenu(); return; }
     if (!menu.hidden && !e.target.closest('#acctMenu')) closeMenu();
@@ -231,8 +248,11 @@
     const b = e.target.closest('[data-acct]'); if (!b) return;
     const a = b.dataset.acct;
     if (a === 'out') return signOut();
+    if (a === 'del'){ delAsk = true; openMenu(); return; }
+    if (a === 'delno'){ delAsk = false; openMenu(); return; }
+    if (a === 'delyes') return deleteAccount();
     if (a === 'notif'){ closeMenu(); window.dispatchEvent(new CustomEvent('goliath:notif')); return; }
-    if (a === 'pw'){ closeMenu(); const {error} = await sb.auth.resetPasswordForEmail(user.email, {redirectTo: location.origin + location.pathname}); toast(error ? 'Could not send the email. Try again.' : 'Password reset link sent to ' + user.email); return; }
+    if (a === 'pw'){ closeMenu(); const {error} = await sb.auth.resetPasswordForEmail(user.email, {redirectTo: SITE}); toast(error ? 'Could not send the email. Try again.' : 'Password reset link sent to ' + user.email); return; }
     if (a === 'keep'){ offerMigrate = false; await pushNow(); renderPlan(); toast('Your plans are now in your account'); return; }
     if (a === 'fresh'){ offerMigrate = false; clearLocal(); writeLocal(); await pushNow(); resetView(); toast('Started fresh'); return; }
   });

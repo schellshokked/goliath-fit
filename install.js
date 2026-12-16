@@ -4,7 +4,7 @@
 (function(){
   const KEY = 'goliath-install-later';
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (standalone()) return;
+  if (standalone() || window.GOLIATH_NATIVE) return;
   const snoozed = () => { try { return Date.now() < +(localStorage.getItem(KEY) || 0); } catch (e) { return false; } };
   const ua = navigator.userAgent || '';
   const ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);

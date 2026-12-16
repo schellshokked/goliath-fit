@@ -62,7 +62,9 @@
     prefs = data; return true;
   }
   async function turnOn(){
-    if (!supported){ msg = 'This browser can\'t show notifications. On Android, open Goliath from your home screen in Chrome.'; return paint(); }
+    if (window.GOLIATH_NATIVE){ msg = 'Notifications are coming to the iPhone app in a later update.'; return paint(); }
+    if (!supported){ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      msg = ios ? 'On iPhone, notifications only work once Goliath is on your home screen: tap Share, then Add to Home Screen, then open Goliath from there and turn them on.' : 'This browser can\'t show notifications. On Android, open Goliath from your home screen in Chrome.'; return paint(); }
     if (!CFG.vapidPublicKey){ msg = 'Notifications aren\'t set up on the server yet.'; return paint(); }
     busy = true; paint();
     try {
