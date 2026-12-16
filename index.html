@@ -578,6 +578,7 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
 .bwarn p{margin:4px 0}.bwarn b{color:var(--red)}
 .coach-in .btn{width:auto;flex:none;padding:11px 16px;border-radius:14px}
 .pkr-row{display:flex;align-items:center}
+.bside{margin:8px 0 0;max-width:100%;white-space:normal;text-align:left}
 .pkr-row .pk{flex:1;min-width:0}
 .pk-how{flex:none;margin-right:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-weight:650;font-size:12.5px;color:var(--accent)}
 .pk-how[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
@@ -922,6 +923,12 @@ quads:[
 "Single-Leg Leg Extension|mc|1||kn|One leg at a time. Pause at the top, lower for three seconds.",
 "Dumbbell Reverse Lunge|db|1|c|kn|Step back, lower the back knee toward the floor, drive up through the front heel.",
 "Box Pistol Squat|bw|2|c|kn|On one leg, sit back to a box with the other leg out in front, then stand without rocking.",
+"Barbell Split Squat|bb|2|c|kn|Bar on your back, staggered stance, drop the back knee straight down.",
+"Single-Leg Hack Squat|mc|2|c|kn|One foot in the middle of the platform, the other resting off it. Go only as deep as you control.",
+"Goblet Split Squat|db|1|c|kn|Dumbbell at your chest, staggered stance, drop straight down.",
+"Kettlebell Split Squat|kb|1|c|kn|Bell at your chest, staggered stance, drop straight down.",
+"Band Split Squat|bd|1|c|kn|Band under the front foot and over the shoulders, drop the back knee down.",
+"Cable Split Squat|cb|1|c|kn|Low pulley handle at your chest, staggered stance, drop straight down.",
 "Reverse Nordic|bw|2||kn|Kneel tall, lean back in a straight line from knees to head, then pull back up."],
 hamstrings:[
 "Romanian Deadlift|bb|2|c|lb,pg|Hips back, soft knees, bar close to the legs.",
@@ -933,7 +940,10 @@ hamstrings:[
 "Cable Pull-Through|cb|1|||Face away from a low cable, hinge, then snap the hips forward.",
 "Stability Ball Leg Curl|bw|1|||Hips up in a bridge, roll the ball in with your heels.",
 "Nordic Curl|bw|3||kn|Anchor the heels and lower as slowly as you can.",
-"Single-Leg Lying Leg Curl|mc|1|||One leg at a time, hips pinned to the pad, curl and squeeze."],
+"Single-Leg Lying Leg Curl|mc|1|||One leg at a time, hips pinned to the pad, curl and squeeze.",
+"Single-Leg Seated Leg Curl|mc|1|||One leg at a time. Lean forward a touch and squeeze at the bottom.",
+"Cable Single-Leg Romanian Deadlift|cb|2|c|lb,pg|Low pulley in the opposite hand, reach the back leg long, hips square.",
+"Single-Leg Ball Leg Curl|bw|2|||Hips up, one heel on the ball, the other leg in the air, roll it in."],
 adductors:[
 "Adductor Machine|mc|1||hp|Sit tall, squeeze in, slow return.",
 "Sumo Goblet Squat|db|1|c||Wide stance, toes out, sit straight down.",
@@ -950,11 +960,14 @@ calves:[
 "Tibialis Raise|bw|1|||Back against a wall, lift the toes toward the shins.",
 "Jump Rope|bw|1|||Stay on the balls of the feet with quick, light contacts.",
 "Cable Calf Raise|cb|1|||Low pulley handle at your side, rise high on a plate and pause.",
-"Single-Leg Calf Press|mc|1|||On the leg press, ball of one foot on the platform edge. Full stretch, pause, press high."]
+"Single-Leg Calf Press|mc|1|||On the leg press, ball of one foot on the platform edge. Full stretch, pause, press high.",
+"Single-Leg Seated Calf Raise|mc|1|||One leg at a time under the pad. Pause in the stretch.",
+"Single-Leg Calf Raise|bw|1|||On a step edge on one foot, hand on a wall. Full range, pause at the top.",
+"Single-Leg Cable Calf Raise|cb|1|||Low pulley at your side, rise on one foot and pause."]
 };
 const EX = {};
 // pg: avoid in pregnancy (flat on the back or belly, crunching, impact, max-effort strain). pp: avoid early postpartum (crunching, impact, heavy strain)
-const PG_X=['Prone T-Raise','Kettlebell Pullover','Kettlebell Floor Fly','Single-Leg Glute Bridge','Single-Leg Hip Thrust','Single-Leg Lying Leg Curl','Box Pistol Squat','Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
+const PG_X=['Prone T-Raise','Kettlebell Pullover','Kettlebell Floor Fly','Single-Leg Ball Leg Curl','Single-Leg Glute Bridge','Single-Leg Hip Thrust','Single-Leg Lying Leg Curl','Box Pistol Squat','Barbell Bench Press','Dumbbell Bench Press','Dumbbell Fly','EZ-Bar Skull Crusher','Close-Grip Bench Press','Weighted Dip','Pike Push-Up','Conventional Deadlift','Back Squat','Good Morning','Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Dead Bug','Glute Bridge','Barbell Hip Thrust','Lying Leg Curl','Superman Hold','Reverse Hyperextension','Stability Ball Leg Curl','Nordic Curl','Sissy Squat','Jump Rope'];
 const PP_X=['Cable Crunch','Ab Crunch Machine','Reverse Crunch','Hanging Leg Raise','Ab Wheel Rollout','Hollow Body Hold','Russian Twist','Hanging Oblique Knee Raise','Conventional Deadlift','Nordic Curl','Weighted Dip','Sissy Squat','Jump Rope'];
 for (const g in RAW) EX[g] = RAW[g].map((s,i)=>{const [name,eq,lvl,fl,inj,cue]=s.split('|');const ij=inj?inj.split(','):[];if(PG_X.includes(name))ij.push('pg');if(PP_X.includes(name))ij.push('pp');return {name,eq,lvl:+lvl,c:fl.includes('c'),s:fl.includes('s'),inj:ij,cue,g,i};});
 
@@ -964,9 +977,18 @@ const TIMED={'Plank':'30–60','Side Plank':'20–45','Hollow Body Hold':'20–4
 const PER_SIDE=new Set(['Side Plank','Copenhagen Plank','Suitcase Carry','Kettlebell Suitcase Carry','Kettlebell Bottoms-Up Hold']);
 const isTimed=n=>!!TIMED[n];
 const ISO_NEW=new Set(["Incline Dumbbell Fly", "Low-to-High Cable Fly", "Band Fly", "Kettlebell Floor Fly", "Dumbbell Front Raise", "Band Lateral Raise", "Machine Lateral Raise", "Cable Rear Delt Fly", "Kettlebell Lateral Raise", "Bayesian Cable Curl", "Kettlebell Curl", "Dumbbell Triceps Kickback", "Kettlebell Overhead Triceps Extension", "Band Shrug", "Kettlebell Shrug", "Prone T-Raise", "Band Face Pull", "Prone Dumbbell Reverse Fly", "Band Straight-Arm Pulldown", "Kettlebell Pullover", "Reverse Nordic", "Cable Hip Abduction"]);
-const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise','Single-Leg Calf Press']);
+const UNI=new Set(['Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat','Bulgarian Split Squat','Bodyweight Split Squat','Dumbbell Step-Up','Single-Leg Romanian Deadlift','Single-Leg Dumbbell Calf Raise','Single-Leg Calf Press','Walking Lunge','Cable Kickback','Cable Hip Abduction','Cable Hip Adduction','Side-Lying Adduction','Cossack Squat','Copenhagen Plank','Barbell Split Squat','Single-Leg Hack Squat','Goblet Split Squat','Kettlebell Split Squat','Band Split Squat','Cable Split Squat','Single-Leg Seated Leg Curl','Cable Single-Leg Romanian Deadlift','Single-Leg Ball Leg Curl','Single-Leg Seated Calf Raise','Single-Leg Calf Raise','Single-Leg Cable Calf Raise']);
 const isUni=n=>UNI.has(n);
-const UNI_NEW=new Set(['Single-Leg Calf Press','Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat']);
+const UNI_OF={'Back Squat':'Barbell Split Squat','Front Squat':'Barbell Split Squat','Hack Squat':'Single-Leg Hack Squat','Leg Press':'Single-Leg Leg Press',
+ 'Goblet Squat':'Goblet Split Squat','Kettlebell Goblet Squat':'Kettlebell Split Squat','Band Squat':'Band Split Squat','Cable Goblet Squat':'Cable Split Squat',
+ 'Leg Extension':'Single-Leg Leg Extension','Sissy Squat':'Box Pistol Squat',
+ 'Romanian Deadlift':'Single-Leg Romanian Deadlift','Dumbbell Romanian Deadlift':'Single-Leg Romanian Deadlift','Good Morning':'Single-Leg Romanian Deadlift',
+ 'Lying Leg Curl':'Single-Leg Lying Leg Curl','Seated Leg Curl':'Single-Leg Seated Leg Curl','Cable Pull-Through':'Cable Single-Leg Romanian Deadlift','Stability Ball Leg Curl':'Single-Leg Ball Leg Curl',
+ 'Barbell Hip Thrust':'Single-Leg Hip Thrust','Machine Hip Thrust':'Single-Leg Hip Thrust','Glute Bridge':'Single-Leg Glute Bridge','Hip Abduction Machine':'Cable Hip Abduction',
+ 'Standing Calf Raise':'Single-Leg Dumbbell Calf Raise','Seated Calf Raise':'Single-Leg Seated Calf Raise','Leg Press Calf Press':'Single-Leg Calf Press','Bodyweight Calf Raise':'Single-Leg Calf Raise','Cable Calf Raise':'Single-Leg Cable Calf Raise',
+ 'Adductor Machine':'Cable Hip Adduction','Sumo Goblet Squat':'Cossack Squat'};
+const TWO_OF={};Object.entries(UNI_OF).forEach(([a,b])=>{if(!TWO_OF[b])TWO_OF[b]=a;});
+const UNI_NEW=new Set(['Barbell Split Squat','Single-Leg Hack Squat','Goblet Split Squat','Kettlebell Split Squat','Band Split Squat','Cable Split Squat','Single-Leg Seated Leg Curl','Cable Single-Leg Romanian Deadlift','Single-Leg Ball Leg Curl','Single-Leg Seated Calf Raise','Single-Leg Calf Raise','Single-Leg Cable Calf Raise','Single-Leg Calf Press','Single-Leg Leg Press','Single-Leg Leg Extension','Single-Leg Lying Leg Curl','Single-Leg Hip Thrust','Single-Leg Glute Bridge','Dumbbell Reverse Lunge','Box Pistol Squat']);
 const secTxt=n=>TIMED[n]+' s'+(PER_SIDE.has(n)?' / side':'');
 // what to print for an exercise's prescription; timed moves always read in seconds
 const topSec=n=>+String(TIMED[n]).split('–').pop();
@@ -1403,6 +1425,27 @@ ex('Single-Leg Hip Thrust',{k:[P(thrustS,{th2:172,sk2:96,ft2:180}),P(thrustE,{th
 ex('Single-Leg Glute Bridge',{k:[P(bridgeS,{th2:122,sk2:122,ft2:200}),P(bridgeS,{t:-74,n:-82,th:112,th2:104,sk2:104,ft2:190,at:{hp:[40,74]}})],p:[...mat(4,72)],feet:{an:[58,AY]},hands:{hn:[44,91],hn2:[44,91]}});
 ex('Dumbbell Reverse Lunge',{k:[P(ST,{}),P(ST,{t:6,th:86,sk:-8,th2:-6,sk2:-86,ft2:30})],p:[DBE('hn2'),DBE()],pin:['an']});
 ex('Box Pistol Squat',{k:[P(ST,{th2:16,sk2:8,ft2:100,ua:82,fa:86}),P(ST,{t:40,n:24,th:98,sk:-30,th2:80,sk2:82,ft2:170,ua:84,fa:88})],p:[...box(25,74,14)],pin:['an']});
+
+// ================= SINGLE-LEG VERSIONS =================
+const splitK=E_0=>[P(ST,{th:16,sk:-2,th2:-22,sk2:-30,ft2:30}),P(ST,{th:84,sk:-10,th2:-4,sk2:-84,ft2:30})];
+const gob=[{h:'hn',to:'sh',dx:6.6,dy:3,eh:[0,1]},{h:'hn2',to:'sh',dx:6.6,dy:3,eh:[0,1]}],onBack=[{h:'hn',to:'sh',dx:-2.5,dy:-3.4,eh:[-1,1]},{h:'hn2',to:'sh',dx:-2.5,dy:-3.4,eh:[-1,1]}];
+ex('Barbell Split Squat',{k:splitK(),p:[{k:'plate',at:'sh',dx:-5.6,dy:-2.6,r:4.8}],feet:splitF,grip:onBack});
+ex('Goblet Split Squat',{k:splitK(),p:[{k:'db',at:'sh',dx:7.4,dy:5,a:90,len:3.6}],feet:splitF,grip:gob});
+ex('Kettlebell Split Squat',{k:splitK(),p:[{k:'kb',at:'sh',dx:7.4,dy:4,down:true}],feet:splitF,grip:gob});
+ex('Band Split Squat',{k:splitK(),p:[{k:'band',from:'an',to:'sh'}],feet:splitF,grip:[{h:'hn',to:'sh',dx:3.8,dy:-1.5,eh:[1,1]},{h:'hn2',to:'sh',dx:3.8,dy:-1.5,eh:[1,1]}]});
+ex('Cable Split Squat',{k:splitK(),p:[...tower(84,40),pulley(84,88),CAB(84,88,'hn'),DBE('hn',2)],feet:splitF,grip:gob});
+const hsE=EXM['Hack Squat'];
+ex('Single-Leg Hack Squat',{k:[P(hsE.k[0],{th2:60,sk2:20,ft2:100}),P(hsE.k[1],{th2:90,sk2:30,ft2:110})],p:hsE.p,pin:['an'],lin:['an']});
+const slcE=EXM['Seated Leg Curl'];
+ex('Single-Leg Seated Leg Curl',{k:[P(slcE.k[0],{th2:88,sk2:20,ft2:110}),P(slcE.k[1],{th2:88,sk2:20,ft2:110})],p:slcE.p});
+const slrE=EXM['Single-Leg Romanian Deadlift'];
+ex('Cable Single-Leg Romanian Deadlift',{k:slrE.k,p:[...tower(84,40),pulley(84,88),CAB(84,88,'hn'),DBE('hn',2)],pin:['an']});
+const blcE=EXM['Stability Ball Leg Curl'];
+ex('Single-Leg Ball Leg Curl',{k:[P(blcE.k[0],{th2:150,sk2:150,ft2:210}),P(blcE.k[1],{th2:150,sk2:150,ft2:210})],p:blcE.p,hands:{hn:[54,91],hn2:[54,91]}});
+const scrE=EXM['Seated Calf Raise'];
+ex('Single-Leg Seated Calf Raise',{k:[P(scrE.k[0],{th2:88,sk2:20,ft2:110}),P(scrE.k[1],{th2:88,sk2:20,ft2:110})],p:scrE.p});
+ex('Single-Leg Calf Raise',{k:[P(calfS,{th2:-8,sk2:-80,ft2:0,ua:70,fa:84}),P(calfE,{th2:-8,sk2:-80,ft2:0,ua:70,fa:84})],p:[...step(46,12),{k:'rect',x:70,y:20,w:3,h:73,rx:1}]});
+ex('Single-Leg Cable Calf Raise',{k:[P(calfS,{th2:-8,sk2:-80,ft2:0}),P(calfE,{th2:-8,sk2:-80,ft2:0})],p:[...step(46,12),...tower(80,30),pulley(80,88),CAB(80,88,'hn'),DBE('hn',2)]});
 
 // ================= ISOLATION ADDITIONS =================
 const E_=n=>EXM[n],withP=(n,extra)=>Object.assign({},E_(n),extra);
@@ -2578,6 +2621,7 @@ function swapCands(it){
   let c=EX[it.e.g].filter(e=>e.name!==it.e.name&&C.equip.has(e.eq)&&e.lvl<=C.maxLvl&&!e.inj.some(i=>C.inj.has(i))&&!C.avoid.has(e.name));
   if(r==='back')c=c.filter(e=>!e.inj.includes('lb'));
   if(r==='equip')c=c.filter(e=>e.eq!==it.e.eq);
+  if(r==='uni'){c=c.filter(e=>isUni(e.name));const m=UNI_OF[it.e.name];c.sort((x,y)=>(y.name===m)-(x.name===m));if(m&&c[0]&&c[0].name===m)return [c[0]].concat(c.slice(1).sort((x,y)=>(x.c===it.e.c?0:2)+x.lvl*.3-((y.c===it.e.c?0:2)+y.lvl*.3)).slice(0,4));}
   const sc=e=>(e.c===it.e.c?0:2)+(r==='form'?e.lvl+(['mc','cb'].includes(e.eq)?0:1):e.lvl*.3)+e.i*.01;
   return c.sort((x,y)=>sc(x)-sc(y)).slice(0,5);
 }
@@ -2588,7 +2632,7 @@ function itemHTML(it,label,then,key){
     const cands=swapCands(it);
     panel=`<div class="swap-panel">
       <div class="q">Why swap it?</div>
-      <div class="chips">${[['back','Lower back concern'],['form','Not confident with form'],['equip','Equipment busy or missing'],['like','Just don\'t like it']].map(([k,n])=>`<button class="chip ink sm ${(S.swapReason||'like')===k?'on':''}" data-reason="${k}">${n}</button>`).join('')}</div>
+      <div class="chips">${[['back','Lower back concern'],['form','Not confident with form'],['equip','Equipment busy or missing'],['like','Just don\'t like it']].concat(UNI_OF[it.e.name]?[['uni','One leg at a time']]:[]).map(([k,n])=>`<button class="chip ink sm ${(S.swapReason||'like')===k?'on':''}" data-reason="${k}">${n}</button>`).join('')}</div>
       <div class="q">Pick a replacement for ${GROUPS[it.e.g].n.toLowerCase()}</div>
       ${cands.length?cands.map(e=>`<button class="alt" data-swapto="${e.name}"><b>${e.name}</b><span>${EQ[e.eq]} · ${LVL[e.lvl]}${e.c?' · compound':''}${(S.swapReason==='form'&&['mc','cb'].includes(e.eq))?' · machine-guided path':''}</span><span>${e.cue}</span></button>`).join(''):`<span style="font-size:13.5px;color:var(--muted)">No other ${GROUPS[it.e.g].n.toLowerCase()} exercises fit your equipment and limits for that reason. Try another reason above.</span>`}
       <span style="font-size:12px;color:var(--muted)">Swaps apply to every day of your plan. Undo them any time under "Your swaps".</span>
@@ -3633,6 +3677,7 @@ function renderBuildTab(){
     ${its.length?`<div class="blist">${d.items.map((x,i)=>{const e=findEx(x.g,x.n);if(!e)return '';const ssPrev=i>0&&d.items[i-1].ss;return `<div class="bit${x.ss||ssPrev?' ss':''}">
       <div class="bit-top"><div class="bit-name">${ssPrev?'<em>then</em>':''}${esc(e.name)}<small>${GROUPS[e.g].n} · ${EQ[e.eq]}${e.c?' · compound':''}${fits(e,C)?'':` · <span style="color:var(--red)">${!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'outside your usual picks'}</span>`}</small></div>
         <div class="bit-move"><button class="ib" data-bup="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button class="ib" data-bdown="${i}" aria-label="Move down" ${i===d.items.length-1?'disabled':''}>↓</button><button class="ib" data-bdel="${i}" aria-label="Remove ${esc(e.name)}">✕</button></div></div>
+      ${(()=>{const to=UNI_OF[e.name]||TWO_OF[e.name];if(!to)return '';const t2=Object.values(EX).flat().find(z=>z.name===to);return t2?`<button class="chip sm bside" data-bside="${i}" data-bsideto="${esc(to)}" data-bsideg="${t2.g}">${UNI_OF[e.name]?'⇆ 1-leg version':'⇆ Both legs'}: ${esc(to)}</button>`:'';})()}
       ${moveOf(e.name)?`<button class="how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}">${S.bHow===e.name?'Hide diagram':'Show how ›'}</button>${S.bHow===e.name?moveHTML(e.name):''}`:''}
       <div class="bit-ctl">
         <span class="stp"><button class="ib" data-bset="${i}|-1" aria-label="Fewer sets">−</button><b>${x.sets}</b><small>sets</small><button class="ib" data-bset="${i}|1" aria-label="More sets">+</button></span>
@@ -3717,6 +3762,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bdelbyes){const L=builds();const k=L.findIndex(x=>x.id===S.bId);if(k>=0){const gone=L.splice(k,1)[0];if(A.activeBuild===gone.id){delete A.activeBuild;A.mode='auto';}toast(gone.name+' deleted');}S.bId=null;S.bDelB=false;save();rebuild();renderBuildTab();window.scrollTo(0,0);return;}
   if(t.dataset.baddDay){bMut(d=>{d.push({id:uid('d'),name:'Day '+(d.length+1),items:[]});S.bDay=d.length-1;S.bPick=true;S.bConfirmDel=false;});return;}
   if(t.dataset.bday!=null){S.bDay=+t.dataset.bday;S.bConfirmDel=false;S.bPick=false;bRender();return;}
+  if(t.dataset.bside!=null){const i=+t.dataset.bside,to=t.dataset.bsideto,g=t.dataset.bsideg;let from='';bMut(d=>{const it=d[S.bDay]&&d[S.bDay].items[i];if(!it)return;from=it.n;it.n=to;it.g=g;});toast(`Swapped ${from} for ${to}`+(isUni(to)?'. Reps are per leg.':''));return;}
   if(t.dataset.coach){const a=t.dataset.coach;if(a==='open'){S.coachOpen=true;bRender();const x=$('#coachTxt');if(x)x.focus();}else if(a==='close'){S.coachOpen=false;bRender();}else if(a==='reset'){S.coach=null;S.coachHow=null;bRender();const x=$('#coachTxt');if(x)x.focus();}return;}
   if(t.dataset.coachq){coachAsk(t.dataset.coachq==='more'?'more ideas':t.dataset.coachq);return;}
   if(t.dataset.coachhow){S.coachHow=S.coachHow===t.dataset.coachhow?null:t.dataset.coachhow;bRender();return;}
