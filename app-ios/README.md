@@ -22,7 +22,7 @@ use the same Supabase backend as goliath-fit.vercel.app.
 ## 2a. Build in the cloud (no Mac needed) — GitHub Actions
 
 1. App Store Connect → Users and Access → Integrations → **App Store Connect API** → Team Keys → **+**.
-   Name "GitHub", access **App Manager**. Download the `.p8` file (you can only download it once).
+   Name "GitHub", access **Admin** (needed for cloud signing). Download the `.p8` file (you can only download it once).
    Note the **Key ID** and the **Issuer ID** shown above the list.
 2. Your Team ID: developer.apple.com/account → Membership details.
 3. GitHub → schellshokked/goliath-fit → Settings → Secrets and variables → Actions → New repository secret, add:

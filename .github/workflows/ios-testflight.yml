@@ -45,6 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s' "$APPSTORE_P8" > "$RUNNER_TEMP/keys/AuthKey_${APPSTORE_KEY_ID}.p8"
 
+      # Archive unsigned: development signing needs a registered iPhone. The export step signs for the App Store.
       - name: Archive
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -58,7 +59,7 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8" \
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="${{ github.event.inputs.version }}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
