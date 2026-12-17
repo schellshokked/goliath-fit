@@ -59,8 +59,11 @@ Testers install the free **TestFlight** app on their iPhone and accept the invit
 
 ## Updating the app
 
-Any change to the web app (index.html, auth.js, …) needs a new build to reach the iPhone app: run the workflow again
-(or `npm run sync` + Archive on a Mac). The website on Vercel keeps updating on its own as before.
+A new iPhone build starts by itself whenever a change to the app (index.html, auth.js, the icons, this folder, …)
+reaches `main`; it uploads to TestFlight about 3 minutes later and Apple processes it in 5–30 minutes.
+Changes that only touch docs or Supabase functions don't start a build. If several changes land close together,
+only the newest is built. You can still start one by hand from Actions → **iOS → TestFlight** (that's also where
+you set a new version number, e.g. 1.1). App Store releases still need each build submitted for review.
 
 ## What's different inside the iPhone app
 
