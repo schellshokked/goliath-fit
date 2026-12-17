@@ -58,6 +58,13 @@
 .lg-sum.pass{border-color:var(--green)}.lg-sum.fail{border-color:var(--red)}
 .lg-step{border-top:1px solid var(--line);padding-top:8px}.lg-step b{font-size:14px}.lg-step ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px;font-size:13.5px;color:var(--ink)}
 .lg-note{color:var(--ink)}.lg a{color:var(--accent)}.lg-tgtin{display:grid;gap:4px;max-width:140px}.lg-tgtin span{font-size:12px;color:var(--muted)}
+
+.wr{display:grid;gap:10px}.wr-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.wr-h h3{margin:0}
+.wr-weeks{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.wr-wk{display:grid;gap:3px}.wr-wk small{font-size:11px;color:var(--muted)}.wr-wk.now small{color:var(--accent);font-weight:700}
+.wr-wk input{width:74px;text-align:center;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:8px 4px;font:600 15px var(--f-mono)}.wr-wk.now input{border-color:var(--accent)}
+.wr-pm{display:flex;gap:6px;padding-bottom:2px}
+.wr-ck{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--surface)}.wr-ck input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.wr-r{display:inline-grid;align-content:center;padding:6px 10px;border:1.5px dashed var(--accent);border-radius:10px;min-width:64px;text-align:center}.wr-r b{font:700 15px var(--f-mono)}
 </style>
 <title>Goliath Strength Trainer App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3265,9 +3272,9 @@ function buildCustom(){
   const primer=PLAN&&PLAN.days_[0]?PLAN.days_[0].primer:[];
   const setsFor=x=>deload?Math.max(1,Math.ceil(x/2)):x+extra;
   const note=deload?{k:'t',t:'Deload week',d:'Half the sets at your usual weights. Stop every set 3–4 reps short of failure so you recover for the next block.'}:extra?{k:'p',t:'Week '+wIn+' of '+ph.name,d:`+${extra} set${extra>1?'s':''} on every exercise this week.`}:null;
-  const out=days.map(d=>{const blocks=daysToBlocks(d,setsFor,note);return {name:b.kind==='day'?b.name:(d.name||'Workout'),blocks,minutes:dayMins(blocks),primer,cardio:d.cardio||null,note:null};});
+  const out=days.map(d0=>{const d=wrApply(b,d0);const blocks=daysToBlocks(d,setsFor,note);return {name:b.kind==='day'?b.name:(d.name||'Workout'),blocks,minutes:dayMins(blocks),primer,cardio:d.cardio||null,note:null};});
   const weekInfo=b.kind==='program'?`Week ${week} of ${totalWeeks(b)} · ${ph.name}${deload?' · deload':''}`:b.kind==='day'?'Single workout':'Every week';
-  return {custom:true,name:b.name,weekInfo,days_:out,unit:A.units==='met'?'kg':'lb',ctx:customCtx(),e1:PLAN?PLAN.e1:{}};
+  return {custom:true,name:b.name,weekInfo:weekInfo+wrInfo(b),days_:out,unit:A.units==='met'?'kg':'lb',ctx:customCtx(),e1:PLAN?PLAN.e1:{}};
 }
 // direct sets, indirect (from compound lifts) and effective = direct + weighted indirect
 function volFromItems(items){
@@ -3347,7 +3354,7 @@ function applyPattern(b,key,fromPh,rev){
   b.pattern=key;b.patternRev=!!rev;
 }
 const fits=(e,C)=>C.equip.has(e.eq)&&e.lvl<=C.maxLvl&&!e.inj.some(i=>C.inj.has(i))&&!C.avoid.has(e.name);
-const newItem=e=>({n:e.name,g:e.g,sets:3,reps:isTimed(e.name)?TIMED[e.name]+' s':e.c?'6–10':'10–15',rest:e.c?120:60});
+const newItem=e=>{const it={n:e.name,g:e.g,sets:3,reps:isTimed(e.name)?TIMED[e.name]+' s':e.c?'6–10':'10–15',rest:e.c?120:60};const b=S.tab==='build'&&curBuild();if(b&&wrOn(b)&&!isTimed(e.name))it.lock=true;return it;};
 function autoPick(g,kind,used){
   const C=customCtx();const L=(EX[g]||[]).filter(e=>fits(e,C)&&!used.has(e.name));if(!L.length)return null;
   return L.sort((a,b)=>((kind==='c'?(a.c?0:3):(a.c?2:0))+a.lvl*.4+a.i*.05)-((kind==='c'?(b.c?0:3):(b.c?2:0))+b.lvl*.4+b.i*.05))[0];
@@ -4342,6 +4349,48 @@ document.addEventListener('change',ev=>{
   if(t.id==='lgDate'){L.date=t.value||null;S.lgWk=1;lgSave();rr();return;}
 });
 
+
+// ---------- weekly rep range ----------
+const WR_PRESETS=[['9–11','6–8','3–5'],['12–15','8–10','4–6'],['15','12','10','8'],['8–12','8–12','8–12','12–15']];
+const wrOn=b=>!!(b&&b.kind!=='day'&&b.wr&&b.wr.on&&b.wr.ranges&&b.wr.ranges.length);
+function wrWeek(b){
+  if(!wrOn(b))return -1;const k=b.wr.ranges.length;let w;
+  if(b.kind==='program'&&b.start)w=progWeek(b)-1;else w=Math.floor((dayStart()-(b.wr.start||dayStart()))/(7*864e5));
+  return ((w%k)+k)%k;
+}
+const wrLocked=(b,x)=>wrOn(b)&&!!x.lock&&!isTimed(x.n);
+const wrRange=b=>{const i=wrWeek(b);return i<0?null:b.wr.ranges[i];};
+function wrApply(b,d){if(!wrOn(b))return d;const r=wrRange(b);return Object.assign({},d,{items:d.items.map(x=>wrLocked(b,x)?Object.assign({},x,{reps:r}):x)});}
+function wrInfo(b){if(!wrOn(b))return '';const i=wrWeek(b);return ` · ${b.wr.ranges[i]} reps (rep week ${i+1} of ${b.wr.ranges.length})`;}
+function wrAll(b,on){b.phases.forEach(p=>p.days.forEach(d=>d.items.forEach(x=>{if(!isTimed(x.n))x.lock=on;})));}
+function wrCount(b){let n=0,t=0;b.phases.forEach(p=>p.days.forEach(d=>d.items.forEach(x=>{if(isTimed(x.n))return;t++;if(x.lock)n++;})));return [n,t];}
+function wrHTML(b){
+  if(b.kind==='day')return '';
+  if(!wrOn(b))return `<div class="panel wr"><div class="wr-h"><h3>Weekly rep range</h3><button class="chip sm" data-bwr="on">Set it up</button></div><p class="bnote" style="margin:0">Give each week its own reps (for example 9–11, then 6–8, then 3–5) and tick the exercises that should follow it. No need to copy workouts for every week.</p></div>`;
+  const W=b.wr,cur=wrWeek(b),[n,t]=wrCount(b),prog=b.kind==='program'&&b.start;
+  return `<div class="panel wr"><div class="wr-h"><h3>Weekly rep range</h3><button class="chip sm" data-bwr="off">Turn off</button></div>
+    <div class="wr-weeks">${W.ranges.map((r,i)=>`<label class="wr-wk ${i===cur?'now':''}"><small>Week ${i+1}${i===cur?' · now':''}</small><input data-bwrr="${i}" value="${esc(r)}" maxlength="9" aria-label="Reps for week ${i+1}"></label>`).join('')}
+      <span class="wr-pm">${W.ranges.length<12?'<button class="ib" data-bwradd="1" aria-label="Add a week">+</button>':''}${W.ranges.length>1?'<button class="ib" data-bwrdel="1" aria-label="Remove the last week">−</button>':''}</span></div>
+    <p class="bnote" style="margin:0">The cycle repeats after week ${W.ranges.length}${prog?', counted from the program\'s week':''}. This week: <b>${esc(W.ranges[cur])} reps</b>.</p>
+    ${prog?'':`<div class="field"><label>We're on</label><div class="chips">${W.ranges.map((_,i)=>`<button class="chip sm ${i===cur?'on':''}" data-bwrnow="${i}">Week ${i+1}</button>`).join('')}</div></div>`}
+    <div class="field"><label>Quick start</label><div class="chips">${WR_PRESETS.map((P,i)=>`<button class="chip sm" data-bwrpre="${i}">${P.join(' · ')}</button>`).join('')}</div></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><span class="bnote" style="margin:0">${n} of ${t} exercises follow it.</span><button class="chip sm" data-bwrall="1">Tick all</button><button class="chip sm" data-bwrall="0">Untick all</button></div></div>`;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;const D=t.dataset;
+  if(D.bwr){bMutB(b=>{if(D.bwr==='on'){b.wr=Object.assign({ranges:['9–11','6–8','3–5']},b.wr||{},{on:true});if(!b.wr.start)b.wr.start=dayStart();if(!wrCount(b)[0])wrAll(b,true);}else if(b.wr)b.wr.on=false;});if(D.bwr==='on')toast('Every exercise follows the weekly range. Untick any that should keep its own reps.');return;}
+  if(D.bwradd){bMutB(b=>{const L=b.wr.ranges;L.push(L[L.length-1]||'8–10');});return;}
+  if(D.bwrdel){bMutB(b=>{if(b.wr.ranges.length>1)b.wr.ranges.pop();});return;}
+  if(D.bwrnow){bMutB(b=>{b.wr.start=dayStart()-(+D.bwrnow)*7*864e5;});S.gymDay=null;return;}
+  if(D.bwrpre){bMutB(b=>{b.wr.ranges=WR_PRESETS[+D.bwrpre].slice();});return;}
+  if(D.bwrall){bMutB(b=>wrAll(b,D.bwrall==='1'));return;}
+},true);
+document.addEventListener('change',ev=>{
+  const t=ev.target;if(!t.dataset)return;
+  if(t.dataset.bwrr!=null){const v=t.value.trim().replace(/\s*-\s*/,'–').replace(/[^0-9–]/g,'');if(!/^\d{1,2}(–\d{1,2})?$/.test(v)){toast('Use reps like 8 or 9–11');bRender();return;}bMutSoft(d=>{const b=curBuild();b.wr.ranges[+t.dataset.bwrr]=v;});return;}
+  if(t.dataset.bwrlock!=null){bMutB(b=>{const day=custDays()[S.bDay];const x=day&&day.items[+t.dataset.bwrlock];if(x)x.lock=t.checked;});return;}
+});
+
 function renderBuildTab(){
   const el=$('#tabBuild');const L=builds();const b=curBuild();
   if(!b){
@@ -4412,6 +4461,7 @@ function renderBuildTab(){
       <div class="vol" style="margin-top:10px">${rowsV.map(r=>`<div class="vrow bv"><span>${GROUPS[r.g].n}</span><span class="vtrack"><span class="band" style="left:${target[0]/maxV*100}%;width:${(target[1]-target[0])/maxV*100}%"></span><span class="fill" style="width:${r.d/maxV*100}%"></span><span class="fill ind" style="left:${r.d/maxV*100}%;width:${r.i/maxV*100}%"></span></span><span class="n">${r.d}${r.i?`<small>+${fmt1(r.i)}</small>`:''}</span></div>`).join('')}</div>
       <div class="vnote"><i></i>Target ${target[0]}–${target[1]} sets a week. Solid bar: direct sets. Light bar: indirect sets from compound lifts.</div></details>
     </div>`;
+    html+=wrHTML(b);
     html+=`<div class="daytabs">${days.map((d,i)=>`<button class="daytab ${i===S.bDay?'on':''}" data-bday="${i}"><small>DAY ${i+1}</small><b>${esc(d.name||'Workout')}</b></button>`).join('')}<button class="daytab add" data-badd-day="1"><small>NEW</small><b>+ Add day</b></button></div>`;
   }
   const d=days[S.bDay]||days[0];
@@ -4431,12 +4481,12 @@ function renderBuildTab(){
       ${moveOf(e.name)?`<button class="how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}">${S.bHow===e.name?'Hide diagram':'Show how ›'}</button>${S.bHow===e.name?moveHTML(e.name):''}`:''}
       <div class="bit-ctl">
         <span class="stp"><button class="ib" data-bset="${i}|-1" aria-label="Fewer sets">−</button><b>${x.sets}</b><small>sets</small><button class="ib" data-bset="${i}|1" aria-label="More sets">+</button></span>
-        ${isPerSet(x)?'':`<label class="bf"><input id="breps-${i}" data-breps="${i}" value="${esc(x.reps)}" maxlength="16"  title="${isTimed(x.n)?'Seconds, e.g. 30–45 s':'One range for every set, e.g. 8–12'}" aria-label="${isTimed(x.n)?'Seconds':'Reps'} for ${esc(e.name)}"><small>${isTimed(x.n)?'time':'reps'}</small></label>`}
+        ${wrLocked(b,x)?`<span class="bf wr-r"><b>${esc(wrRange(b))}</b><small>reps · week ${wrWeek(b)+1}</small></span>`:''}${isPerSet(x)||wrLocked(b,x)?'':`<label class="bf"><input id="breps-${i}" data-breps="${i}" value="${esc(x.reps)}" maxlength="16"  title="${isTimed(x.n)?'Seconds, e.g. 30–45 s':'One range for every set, e.g. 8–12'}" aria-label="${isTimed(x.n)?'Seconds':'Reps'} for ${esc(e.name)}"><small>${isTimed(x.n)?'time':'reps'}</small></label>`}
         <label class="bf"><select id="brest-${i}" data-brest="${i}" aria-label="Rest for ${esc(e.name)}">${RESTS.map(r=>`<option value="${r}" ${+x.rest===r?'selected':''}>${fmtRest(r)}</option>`).join('')}</select><small>rest</small></label>
         ${i<d.items.length-1?`<button class="chip sm ${x.ss?'on':''}" data-bss="${i}" aria-pressed="${!!x.ss}">${x.ss?'Superset ✓':'Superset with next'}</button>`:''}
-        <button class="chip sm ${x.tech==='drop'?'on':''}" data-bdrop="${i}" aria-pressed="${x.tech==='drop'}">${x.tech==='drop'?'Drop set ✓':'Drop set'}</button>
+        <button class="chip sm ${x.tech==='drop'?'on':''}" data-bdrop="${i}" aria-pressed="${x.tech==='drop'}">${x.tech==='drop'?'Drop set ✓':'Drop set'}</button>${wrOn(b)&&!isTimed(x.n)?`<label class="wr-ck"><input type="checkbox" data-bwrlock="${i}" ${x.lock?'checked':''}> Weekly rep range</label>`:''}
       </div>
-      ${isTimed(x.n)?'':`<div class="bper"><button class="chip sm ${isPerSet(x)?'on':''}" data-bper="${i}" aria-pressed="${isPerSet(x)}">${isPerSet(x)?'Reps per set ✓':'Reps per set'}</button>${isPerSet(x)?`<div class="bper-row">${repsList(x.reps).map((v,k)=>`<label class="bps"><small>Set ${k+1}</small><input data-bpset="${i}|${k}" value="${esc(v)}" maxlength="6" inputmode="text" aria-label="Set ${k+1} reps for ${esc(e.name)}"></label>`).join('')}</div>`:''}</div>`}</div>`;}).join('')}</div>`:`<div class="empty" style="text-align:left">No exercises yet. Add them one at a time or start from a template.</div>`}
+      ${isTimed(x.n)||wrLocked(b,x)?'':`<div class="bper"><button class="chip sm ${isPerSet(x)?'on':''}" data-bper="${i}" aria-pressed="${isPerSet(x)}">${isPerSet(x)?'Reps per set ✓':'Reps per set'}</button>${isPerSet(x)?`<div class="bper-row">${repsList(x.reps).map((v,k)=>`<label class="bps"><small>Set ${k+1}</small><input data-bpset="${i}|${k}" value="${esc(v)}" maxlength="6" inputmode="text" aria-label="Set ${k+1} reps for ${esc(e.name)}"></label>`).join('')}</div>`:''}</div>`}</div>`;}).join('')}</div>`:`<div class="empty" style="text-align:left">No exercises yet. Add them one at a time or start from a template.</div>`}
     <div class="bpick-wrap">${S.bPick?renderPicker(C):`<button class="btn" data-bpick="1">+ Add exercise</button>`}</div>
     ${d&&d.items.length?'':(tplDefaults(),`<div class="tplrow"><div class="eyebrow">Start from a template</div>
       <div class="field"><label>Workout type</label><div class="chips">${TTYPE.map(([k,n])=>`<button class="chip sm ${A.tplType===k?'on':''}" data-btype="${k}" aria-pressed="${A.tplType===k}">${n}</button>`).join('')}</div><span class="hint" style="text-align:left;font-size:13px">${TTYPE.find(x=>x[0]===A.tplType)[2]}.</span></div>
