@@ -65,6 +65,20 @@ Changes that only touch docs or Supabase functions don't start a build. If sever
 only the newest is built. You can still start one by hand from Actions → **iOS → TestFlight** (that's also where
 you set a new version number, e.g. 1.1). App Store releases still need each build submitted for review.
 
+## Notifications, Apple Health and rest-timer alerts
+
+The iPhone app uses Apple's own push service. One-time setup:
+
+1. developer.apple.com → Identifiers → `com.schellshokked.goliath`: tick **Push Notifications** and **HealthKit**, Save.
+2. developer.apple.com → Keys → **+**: tick **Apple Push Notifications service (APNs)**, register, download the `.p8`, note the Key ID.
+3. supabase.com → the Goliath project → Edge Functions → **Secrets**, add:
+   - `APNS_KEY_ID` – the key's ID
+   - `APNS_TEAM_ID` – your Team ID
+   - `APNS_P8` – the whole text of the `.p8` file (BEGIN/END lines included)
+
+Until those secrets exist, notifications still go to Android/web, and the iPhone app just doesn't receive them.
+Apple Health (workouts, weight, body fat, waist) and the rest-timer alert need no server setup; the app asks permission the first time.
+
 ## What's different inside the iPhone app
 
 - `window.GOLIATH_NATIVE = "ios"` is set, so the app skips the service worker and the "Install" card,

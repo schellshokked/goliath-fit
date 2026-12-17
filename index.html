@@ -3874,7 +3874,7 @@ function tkBodyHTML(){
   return `<div class="panel tk-card"><div class="tk-h"><b>Log today</b><small>${tkDate(Date.now(),{weekday:'short',month:'short',day:'numeric'})}</small></div>
     <div class="tk-form">${TK_BM.filter(([k])=>more||k==='w'||k==='waist').map(([k,l])=>`<label><span>${l} (${tkBU(k)})</span><input id="bm-${k}" type="number" inputmode="decimal" step="0.1" placeholder="${last&&last[k]!=null?last[k]:''}"></label>`).join('')}</div>
     <div class="tk-actions"><button class="btn" data-bmsave="1">Save</button><button class="chip sm" data-bmmore="1">${more?'Fewer measurements':'More measurements'}</button></div>
-    ${window.GOLIATH_NATIVE==='ios'?'<p class="tk-c">Weight and body fat are also saved to Apple Health if you allow it.</p>':''}</div>
+    ${NAT()&&NAT().GoliathHealth?`<div class="tk-actions"><span class="tk-c" style="margin:0">Save workouts and measurements to Apple Health</span><button class="chip sm ${XT.health===false?'':'on'}" data-tkhealth="1" aria-pressed="${XT.health!==false}">${XT.health===false?'Off':'On'}</button></div>`:''}</div>
     <div class="panel tk-card"><div class="tk-h"><b>${(TK_BM.find(x=>x[0]===P.bm)||[])[1]}</b><small>${ch!=null?(ch>0?'+':'')+ch+' '+tkBU(P.bm)+' since '+tkDate(first.at):''}</small></div>
       ${ms.length>1?`<div class="scroller">${ms.map(([k,l])=>`<button class="chip sm ${k===P.bm?'on':''}" data-bmk="${k}">${l}</button>`).join('')}</div>`:''}
       ${tkLine(pts,{label:'Body measurement over time'})}</div>
@@ -3904,6 +3904,8 @@ function tkExport(kind){
 }
 async function saveFile(name,text,mime){
   const C=window.Capacitor,P=C&&C.Plugins;
+  if(window.claude&&window.claude.use&&!(C&&C.isNativePlatform&&C.isNativePlatform())){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:text});return;}}catch(e){if(/declin|cancel|abort/i.test(String(e&&(e.code||e.message))))return;}
+    try{await navigator.clipboard.writeText(text);toast('Copied '+name.replace('.csv','')+' as CSV. Paste it into a spreadsheet.');}catch(e){toast('Copying was blocked here. Use the website or the app to export.');}return;}
   if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
     try{const r=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:r.uri,dialogTitle:'Save or send '+name});return;}catch(e){if(/cancel/i.test(String(e&&e.message)))return;}
   }
@@ -4000,6 +4002,7 @@ async function nativeHealth(kind,d){
   const P=NAT();if(!P||!P.GoliathHealth||XT.health===false)return;const H=P.GoliathHealth;
   try{
     const ok=await H.authorize();if(!ok||!ok.granted)return;
+    if(kind==='auth')return;
     if(kind==='workout')await H.saveWorkout({start:new Date(d.start).toISOString(),end:new Date(d.end).toISOString(),title:d.title||'Strength workout'});
     else{
       if(d.w!=null)await H.saveQuantity({type:'bodyMass',value:d.u==='kg'?d.w:d.w*0.453592,unit:'kg',date:new Date(d.at).toISOString()});
@@ -4031,6 +4034,7 @@ document.addEventListener('click',ev=>{
   if(D.hdel){const at=+D.hdel;if(S.hdel!==at){S.hdel=at;renderProg();return;}HIST=HIST.filter(h=>h.at!==at);S.hdel=null;writeProfile();renderProg();toast('Workout deleted');return;}
   if(D.tkexp){tkExport(D.tkexp);return;}
   if(D.bmsave){tkBodySave();return;}
+  if(D.tkhealth){XT.health=XT.health===false?true:false;writeProfile();renderProg();if(XT.health)nativeHealth('auth');return;}
   if(D.bmmore){S.bmMore=!S.bmMore;renderProg();return;}
   if(D.bmk){S.pg.bm=D.bmk;renderProg();return;}
   if(D.bmdel){const at=+D.bmdel;if(S.bmdel!==at){S.bmdel=at;renderProg();return;}XT.body=XT.body.filter(e=>e.at!==at);S.bmdel=null;writeProfile();renderProg();return;}

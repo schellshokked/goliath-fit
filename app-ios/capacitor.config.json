@@ -4,5 +4,20 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "LocalNotifications": {
+      "presentationOptions": [
+        "sound",
+        "alert"
+      ]
+    }
   }
 }

@@ -3,7 +3,17 @@
   const AUTH = window.__goliathAuth, CFG = window.GOLIATH_SUPABASE || {};
   if (!AUTH) return;
   const sb = () => AUTH.sb;
-  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  // iPhone app: Apple push through the Capacitor plugin; the server stores the device as 'apns:<token>'
+  const NP = (() => { const C = window.Capacitor; return window.GOLIATH_NATIVE && C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PushNotifications || null; })();
+  let nperm = 'default', ntoken = null; try { ntoken = localStorage.getItem('gol-apns'); } catch(e){}
+  const supported = NP ? true : 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  async function nCheck(){ try { const p = await NP.checkPermissions(); nperm = p.receive === 'granted' ? 'granted' : p.receive === 'denied' ? 'denied' : 'default'; } catch(e){ nperm = 'default'; } }
+  function nToken(){ return new Promise((res, rej) => { let done = false; const hs = [];
+    NP.addListener('registration', t => { if (done) return; done = true; hs.forEach(h => h.remove && h.remove()); res(t.value); }).then(h => hs.push(h));
+    NP.addListener('registrationError', e => { if (done) return; done = true; hs.forEach(h => h.remove && h.remove()); rej(e); }).then(h => hs.push(h));
+    NP.register().catch(rej); setTimeout(() => { if (!done){ done = true; rej(new Error('timeout')); } }, 20000); }); }
+  async function nSave(tok){ const ep = 'apns:' + String(tok).toLowerCase(); const {error} = await sb().rpc('goliath_save_push_sub', {p_endpoint: ep, p_p256dh: 'apns', p_auth: 'apns', p_ua: 'Goliath iPhone app'}); if (error) throw error; ntoken = tok; try { localStorage.setItem('gol-apns', tok); } catch(e){} sub = {endpoint: ep}; }
+  if (NP) NP.addListener('pushNotificationActionPerformed', a => { const u = a && a.notification && a.notification.data && a.notification.data.url; if (u) setTimeout(() => go(u), 200); });
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const TYPES = [['messages', 'Messages and cheers', 'When a friend messages you'], ['requests', 'Friend requests', 'New requests, and when someone accepts yours'], ['programs', 'Programs sent to you', 'When a friend sends you a workout'], ['friend_workouts', "Friends' workouts", 'When a friend finishes a workout']];
   let prefs = null, sub = null, open = false, busy = false, msg = null;
@@ -44,12 +54,13 @@
   const box = back.firstElementChild;
 
   const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
-  const perm = () => supported ? Notification.permission : 'unsupported';
+  const perm = () => NP ? nperm : supported ? Notification.permission : 'unsupported';
   async function reg(){ return navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()) || null; }
   async function loadState(){
     if (!AUTH.user) return;
     const {data} = await sb().from('goliath_notify_prefs').select('*').eq('user_id', AUTH.user.id).maybeSingle();
     prefs = data || null;
+    if (NP){ await nCheck(); sub = ntoken && nperm === 'granted' ? {endpoint: 'apns:' + ntoken} : null; return; }
     const r = supported ? await reg() : null; sub = r ? await r.pushManager.getSubscription() : null;
   }
   async function savePrefs(patch){
@@ -62,7 +73,13 @@
     prefs = data; return true;
   }
   async function turnOn(){
-    if (window.GOLIATH_NATIVE){ msg = 'Notifications are coming to the iPhone app in a later update.'; return paint(); }
+    if (NP){ busy = true; paint();
+      try { const p = await NP.requestPermissions(); await nCheck();
+        if (p.receive !== 'granted'){ busy = false; msg = p.receive === 'denied' ? 'Notifications are blocked for Goliath. Turn them on in Settings → Goliath → Notifications, then come back.' : 'Notifications weren\'t allowed.'; return paint(); }
+        await nSave(await nToken()); if (!prefs) await savePrefs({}); msg = null; toast('Notifications are on');
+      } catch(e){ msg = 'Could not turn on notifications. Check your connection and try again.'; }
+      busy = false; return paint(); }
+    if (window.GOLIATH_NATIVE){ msg = 'Notifications need the latest version of the app.'; return paint(); }
     if (!supported){ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
       msg = ios ? 'On iPhone, notifications only work once Goliath is on your home screen: tap Share, then Add to Home Screen, then open Goliath from there and turn them on.' : 'This browser can\'t show notifications. On Android, open Goliath from your home screen in Chrome.'; return paint(); }
     if (!CFG.vapidPublicKey){ msg = 'Notifications aren\'t set up on the server yet.'; return paint(); }
@@ -83,7 +100,8 @@
   async function turnOff(){
     busy = true; paint();
     try {
-      if (sub){ const ep = sub.endpoint; await sub.unsubscribe(); await sb().from('goliath_push_subs').delete().eq('endpoint', ep); }
+      if (NP){ if (sub) await sb().from('goliath_push_subs').delete().eq('endpoint', sub.endpoint); try { await NP.unregister(); } catch(e){} ntoken = null; try { localStorage.removeItem('gol-apns'); } catch(e){} }
+      else if (sub){ const ep = sub.endpoint; await sub.unsubscribe(); await sb().from('goliath_push_subs').delete().eq('endpoint', ep); }
       sub = null; toast('Notifications off on this phone');
     } catch(e){ toast('Could not turn them off. Try again.'); }
     busy = false; paint();
@@ -101,7 +119,7 @@
     if (!open) return;
     const P = cur();
     const pm = perm(), on = !!sub && pm === 'granted';
-    const st = pm === 'unsupported' ? ['bad', 'This browser can\'t show notifications. Open Goliath from your home screen in Chrome.'] : pm === 'denied' ? ['bad', 'Blocked in your phone\'s settings. Allow notifications for Goliath there, then come back.'] : on ? ['on', 'On for this phone.'] : ['off', 'Off on this phone.'];
+    const st = pm === 'unsupported' ? ['bad', 'This browser can\'t show notifications. Open Goliath from your home screen in Chrome.'] : pm === 'denied' ? ['bad', NP ? 'Blocked in iPhone Settings → Goliath → Notifications. Allow them there, then come back.' : 'Blocked in your phone\'s settings. Allow notifications for Goliath there, then come back.'] : on ? ['on', 'On for this phone.'] : ['off', 'Off on this phone.'];
     const days = P.remind_days || [], t = String(P.remind_time || '18:00').slice(0, 5);
     box.innerHTML = `<div class="nt-h"><h2 id="ntTitle">Notifications</h2><button class="nt-x" data-nt="close" aria-label="Close">×</button></div>
       <div class="panel" style="display:grid;gap:12px"><div class="nt-st ${st[0]}"><i aria-hidden="true"></i><span>${st[1]}</span></div>
@@ -170,11 +188,12 @@
   window.addEventListener('goliath:signin', () => {
     if (pending) setTimeout(() => go(pending), 300);
     // keep the server copy of this phone's subscription fresh (browsers rotate them)
-    if (supported && perm() === 'granted') reg().then(r => r && r.pushManager.getSubscription()).then(s => { if (!s) return; const j = s.toJSON(); sb().rpc('goliath_save_push_sub', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent}); }).catch(() => {});
+    if (NP){ nCheck().then(() => { if (nperm === 'granted' && ntoken) return nToken().then(nSave); }).catch(() => {}); }
+    else if (supported && perm() === 'granted') reg().then(r => r && r.pushManager.getSubscription()).then(s => { if (!s) return; const j = s.toJSON(); sb().rpc('goliath_save_push_sub', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent}); }).catch(() => {});
   });
   window.addEventListener('goliath:signout', async () => {
     hide();
     // a signed-out phone shouldn't keep getting someone's messages
-    try { const r = await reg(); const s = r && await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch(e){}
+    try { if (NP){ await NP.unregister(); ntoken = null; localStorage.removeItem('gol-apns'); } else { const r = await reg(); const s = r && await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } } catch(e){}
   });
 })();

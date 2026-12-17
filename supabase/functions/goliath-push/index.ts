@@ -1,8 +1,34 @@
 // goliath-push: turns app events into web push notifications.
 // Called by database triggers (friend requests, messages, programs, workouts), by a 15-minute cron
 // tick (training reminders, Sunday recap), and by a signed-in user asking for a test notification.
+// verify_jwt is off because triggers authenticate with a shared secret; user calls are checked below.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
+import { SignJWT, importPKCS8 } from "npm:jose@5.9.6";
+
+// iPhone app: Apple Push Notification service. The key lives in Edge Function secrets
+// (APNS_KEY_ID, APNS_TEAM_ID, APNS_P8), never in the repo. Without them iPhone sends are skipped.
+const APNS = { kid: Deno.env.get("APNS_KEY_ID") || "", team: Deno.env.get("APNS_TEAM_ID") || "", p8: (Deno.env.get("APNS_P8") || "").replace(/\\n/g, "\n"), topic: Deno.env.get("APNS_TOPIC") || "com.schellshokked.goliath", host: Deno.env.get("APNS_HOST") || "api.push.apple.com" };
+let apnsJwt: { t: string; at: number } | null = null;
+async function apnsToken() {
+  if (apnsJwt && Date.now() - apnsJwt.at < 45 * 60e3) return apnsJwt.t;
+  const key = await importPKCS8(APNS.p8.trim(), "ES256");
+  const t = await new SignJWT({ iss: APNS.team, iat: Math.floor(Date.now() / 1000) }).setProtectedHeader({ alg: "ES256", kid: APNS.kid }).sign(key);
+  apnsJwt = { t, at: Date.now() };
+  return t;
+}
+// returns the HTTP status (200 = delivered to Apple)
+async function apnsSend(device: string, n: { title: string; body: string; url: string; tag: string }) {
+  if (!APNS.kid || !APNS.team || !APNS.p8) return { st: 0, reason: "not configured" };
+  const res = await fetch(`https://${APNS.host}/3/device/${device}`, {
+    method: "POST",
+    headers: { authorization: `bearer ${await apnsToken()}`, "apns-topic": APNS.topic, "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + 6 * 3600), "apns-collapse-id": n.tag.slice(0, 60) },
+    body: JSON.stringify({ aps: { alert: { title: n.title, body: n.body }, sound: "default", "thread-id": n.tag.split("-")[0] }, url: n.url }),
+  });
+  let reason = "";
+  if (res.status !== 200) { reason = ((await res.json().catch(() => ({}))) as { reason?: string }).reason || ""; console.error("apns", res.status, reason); }
+  return { st: res.status, reason };
+}
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 let cfg: Record<string, string> | null = null;
@@ -32,6 +58,14 @@ async function send(uid: string, n: Note) {
   const { data: subs } = await db.from("goliath_push_subs").select("*").eq("user_id", uid);
   let sent = 0;
   for (const s of subs || []) {
+    if (String(s.endpoint).startsWith("apns:")) {
+      try {
+        const { st, reason } = await apnsSend(s.endpoint.slice(5), n);
+        if (st === 200) sent++;
+        else if (st === 410 || reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic") await db.from("goliath_push_subs").delete().eq("id", s.id);   // app removed or token no longer valid
+      } catch (e) { console.error("apns failed", String(e).slice(0, 200)); }
+      continue;
+    }
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(n), { TTL: 6 * 3600, urgency: "normal" });
       sent++;
@@ -50,7 +84,7 @@ async function friendsOf(uid: string) {
   return (data || []).map((f) => (f.requester === uid ? f.addressee : f.requester)).filter(Boolean) as string[];
 }
 // local date parts in someone's time zone
-function local(tz: string, d = new Date()) {
+function local(tz: string, d = new Date()): { dow: number; date: string; mins: number } {
   let parts: Intl.DateTimeFormatPart[];
   try { parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d); }
   catch { return local("America/New_York", d); }

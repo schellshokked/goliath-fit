@@ -48,6 +48,10 @@
 	<string>Goliath uses the camera so you can photograph a DEXA scan report and fill in your body composition.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Goliath opens your photos so you can pick a DEXA scan report and fill in your body composition.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Goliath saves your finished workouts and the body measurements you log (weight, body fat, waist) to Apple Health.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Goliath only writes to Apple Health. It does not read your health data.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIStatusBarStyle</key>
