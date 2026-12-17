@@ -12,7 +12,39 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}html{-webkit-tap-highlight-color:transparent}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}html{-webkit-tap-highlight-color:transparent}
+.tk .seg.tk-seg{width:100%}.tk-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted)}.tk-seg button.on{background:var(--accent);color:var(--on-accent)}
+.tk-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tk-stats.three{grid-template-columns:repeat(3,1fr)}
+.tk-stats>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px;min-width:0}
+.tk-stats b{font:800 30px/1 var(--f-display)}.tk-stats b small{font-size:15px;color:var(--muted)}.tk-stats span{font-size:12px;color:var(--muted)}
+.tk-card{width:100%;display:grid;gap:10px;box-sizing:border-box}.tk-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.tk-h small{color:var(--muted);font-size:12px;text-align:right}
+.tk-chart{width:100%;height:auto;display:block}.tk-chart text{font:10px var(--f-mono);fill:var(--muted)}.tk-chart .g{stroke:var(--line);stroke-dasharray:3 3}
+.tk-chart .l{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round}.tk-chart circle{fill:var(--accent)}.tk-chart rect{fill:var(--accent-soft)}.tk-chart rect.cur{fill:var(--accent)}
+.tk-nochart{color:var(--muted);font-size:13.5px;padding:8px 0;text-align:center;width:100%;box-sizing:border-box}
+.tk-mus{display:grid;gap:6px}.tk-mus div{display:grid;grid-template-columns:92px 1fr 26px;gap:8px;align-items:center;font-size:13px}.tk-mus i{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}.tk-mus em{display:block;height:100%;background:var(--accent);border-radius:4px}.tk-mus b{text-align:right;font-family:var(--f-mono);font-size:12px}
+.tk-badges{display:flex;flex-wrap:wrap;gap:6px}.tk-badges span{font-size:12px;padding:5px 9px;border-radius:999px;border:1px dashed var(--line);color:var(--muted)}.tk-badges span.on{border:1px solid var(--yellow);background:var(--yellow-soft);color:var(--ink)}
+.tk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.tk-cal i{font:600 10px var(--f-mono);color:var(--muted);font-style:normal}.tk-cal span{font-size:13px;padding:6px 0;border-radius:8px}.tk-cal span.on{background:var(--accent);color:var(--on-accent);font-weight:700}.tk-cal span.td{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+.tk-sel{display:grid;gap:4px;width:100%}.tk-sel span,.tk-form span,.tk-mk label>span{font-size:12px;color:var(--muted)}
+.tk select,.tk-mk select,.tk-mk input:not([type=checkbox]),.tk-form input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+.tk-list{list-style:none;margin:0;padding:0;display:grid}.tk-list li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.tk-list li:first-child{border-top:0}.tk-list li span:first-child{color:var(--muted);flex:none;max-width:48%}.tk-list li span:nth-child(2){text-align:right;font-family:var(--f-mono);font-size:12.5px}
+.tk-prs{display:grid;gap:6px}.tk-prs button{display:grid;text-align:left;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink)}.tk-prs button.on{border-color:var(--accent)}.tk-prs span{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.tk-hist{display:grid;gap:8px;width:100%}.tk-hist details{padding:12px 14px}.tk-hist summary{display:grid;gap:2px;cursor:pointer}.tk-hist summary span{font-size:12.5px;color:var(--muted)}.tk-hist .tk-list{margin:8px 0}
+.tk-actions{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}.tk-actions .btn{flex:none;width:auto;padding:11px 22px}
+.tk-stats.three b{font-size:24px}.tk-stats.three b small{font-size:12px}
+.tabbar button{min-width:0;white-space:nowrap}.tabbar .in{gap:4px}
+.tk-c{font-size:13px;color:var(--muted);margin:0 0 8px}.tk-exp{gap:8px;display:flex}
+.tk-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tk-form label,.tk-mk label{display:grid;gap:4px}
+.tk-search{width:100%;margin:0 0 8px}.tk-search input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+.tk-mk{display:grid;gap:10px;margin-top:10px;width:100%;box-sizing:border-box}.tk-ck{display:flex;gap:6px;align-items:center;font-size:13.5px}.tk-mkbtn{margin-top:10px}
+.sl-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sl{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:4px 8px;font:600 12px var(--f-mono)}.sl.pr{border-color:var(--yellow);background:var(--yellow-soft)}.sl b{color:var(--yellow)}
+.tk-gx{margin-top:8px}.tk-wbtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tk-wp{margin-top:8px}.tk-warm{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:13.5px;display:grid;gap:6px}.tk-warm ol{margin:0;padding-left:20px;display:grid;gap:4px}.tk-warm li{display:grid}.tk-warm li small{color:var(--muted);font-size:12px}.tk-warm li.wk{font-weight:700}
+.tk-barpick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tk-barpick small{color:var(--muted)}.tk-plout{display:grid;gap:2px;margin:6px 0}.tk-plout small{color:var(--muted)}
+.tk-tour{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#000 55%,transparent);display:grid;place-items:end center;padding:16px}
+.tk-tcard{background:var(--bg);border-radius:20px;padding:20px;max-width:440px;width:100%;box-sizing:border-box;display:grid;gap:10px;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.tk-tcard h2{font-size:36px}.tk-tcard p{margin:0;color:var(--muted);font-size:15px}
+.tk-dots{display:flex;gap:6px}.tk-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tk-dots i.on{background:var(--accent)}
+@media (min-width:600px){.tk-tour{place-items:center}}
+</style>
 <title>Goliath Strength Trainer App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -706,6 +738,7 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
       <div class="legend" id="legend" hidden><span>0 sets</span><span class="ramp"></span><span>16+ / week</span></div>
     </div>
     <div class="mside">
+    <div class="tk-search"><input id="exSearch" type="search" placeholder="Search all exercises" aria-label="Search all exercises" autocomplete="off"></div>
     <div class="scroller" id="mChips" aria-label="Muscle groups"></div>
     <div class="mhead">
       <div><h2 id="mName">Chest</h2><div class="anat" id="mAnat"></div></div>
@@ -720,17 +753,18 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
   <main id="tabPlan" hidden></main>
   <main id="tabBuild" hidden></main>
   <main id="tabGym" hidden></main>
+  <main id="tabProg" hidden></main>
 </div>
 
 <nav class="tabbar">
   <div class="in">
     <button id="tbBody" data-tab="body" class="on">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2"/><path d="M5 9h14M12 9v6m0 0-3 6m3-6 3 6"/></svg>
-      Body map
+      Body
     </button>
     <button id="tbPlan" data-tab="plan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>
-      My program
+      Program
     </button>
     <button id="tbBuild" data-tab="build">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 14v6.5M14 17.25h6.5"/></svg>
@@ -739,6 +773,10 @@ line.mv-hi2{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))} circle.m
     <button id="tbGym" data-tab="gym">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
       Gym
+    </button>
+    <button id="tbProg" data-tab="prog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/></svg>
+      Progress
     </button>
   </div>
 </nav>
@@ -2242,14 +2280,16 @@ function renderChips(){
 function renderList(){
   const g=GROUPS[S.sel];$('#mName').textContent=g.n;$('#mAnat').textContent=g.a;
   const pn=planNames();
-  const list=EX[S.sel].filter(e=>S.eq==='all'||e.eq===S.eq);
+  const srch=(S.q||'').trim();if(srch){$('#mName').textContent='Search';$('#mAnat').textContent='“'+srch+'” in every muscle group';}
+  const list=srch?exSearch(srch).filter(e=>S.eq==='all'||e.eq===S.eq):EX[S.sel].filter(e=>S.eq==='all'||e.eq===S.eq);
   $('#mCount').textContent=`${list.length} exercise${list.length===1?'':'s'}`;
   $('#exList').innerHTML=list.length?list.map(e=>`<div class="ex">
     <div class="ex-top"><div class="ex-name">${e.name}</div><div class="lvl" title="${LVL[e.lvl]}" aria-label="${LVL[e.lvl]}"><span class="f"></span><span class="${e.lvl>=2?'f':''}"></span><span class="${e.lvl>=3?'f':''}"></span></div></div>
-    <div class="tags"><span class="tag">${EQ[e.eq]}</span><span class="tag">${LVL[e.lvl]}</span>${e.c?'<span class="tag cmp">Compound</span>':''}${e.s?'<span class="tag spot">Spotter advised</span>':''}${pn.has(e.name+'|'+e.g)?'<span class="tag plan">In your program</span>':''}${(A.swaps||[]).some(x=>x.from===e.name)?'<span class="tag">Swapped out</span>':''}</div>
+    <div class="tags"><span class="tag">${EQ[e.eq]}</span><span class="tag">${LVL[e.lvl]}</span>${e.c?'<span class="tag cmp">Compound</span>':''}${e.s?'<span class="tag spot">Spotter advised</span>':''}${pn.has(e.name+'|'+e.g)?'<span class="tag plan">In your program</span>':''}${(A.swaps||[]).some(x=>x.from===e.name)?'<span class="tag">Swapped out</span>':''}${e.mine?'<span class="tag plan">Yours</span>':''}${srch?`<span class="tag">${GROUPS[e.g].n}</span>`:''}</div>
     <div class="cue">${e.cue}</div>
     ${moveOf(e.name)?`<button class="how" data-how="${esc(e.name)}" aria-expanded="${S.how===e.name}">${S.how===e.name?'Hide diagram':'Show how ›'}</button>${S.how===e.name?moveHTML(e.name):''}`:''}
-    <div class="bm-add"><button class="chip sm" data-bmadd="${esc(e.name)}" aria-expanded="${S.bmAdd===e.name}">+ Add to a build</button>${S.bmAdd===e.name?`<span class="bm-days">${addTargets().map(x=>`<button class="chip sm ink" data-bmto="${x.key}">${esc(x.label)}</button>`).join('')}<button class="chip sm ink" data-bmto="new">+ New single workout</button></span>`:''}</div></div>`).join(''):'<div class="empty">No exercises for this equipment.</div>';
+    <div class="bm-add"><button class="chip sm" data-bmadd="${esc(e.name)}" aria-expanded="${S.bmAdd===e.name}">+ Add to a build</button>${S.bmAdd===e.name?`<span class="bm-days">${addTargets().map(x=>`<button class="chip sm ink" data-bmto="${x.key}">${esc(x.label)}</button>`).join('')}<button class="chip sm ink" data-bmto="new">+ New single workout</button></span>`:''}${e.mine?`<button class="chip sm" data-mkdel="${esc(e.name)}">${S.mkdel===e.name?'Tap again to delete':'Delete'}</button>`:''}</div></div>`).join(''):`<div class="empty">${srch?'Nothing matches “'+esc(srch)+'”.':'No exercises for this equipment.'}</div>`;
+  $('#exList').insertAdjacentHTML('beforeend',S.mk?mkFormHTML('body'):`<button class="chip tk-mkbtn" data-mk="body">+ Create your own exercise</button>`);
   const on=(A.priority||[]).includes(S.sel);
   $('#prioBtn').classList.toggle('on',on);
   $('#prioBtn').textContent=on?`✓ ${g.n} is a priority muscle. Tap to remove.`:`+ Make ${g.n.toLowerCase()} a priority in my program`;
@@ -2706,9 +2746,9 @@ function renderPlan(){
 }
 
 function render(){
-  for(const t of ['body','plan','build','gym']){$('#tab'+t[0].toUpperCase()+t.slice(1)).hidden=S.tab!==t;$('#tb'+t[0].toUpperCase()+t.slice(1)).classList.toggle('on',S.tab===t);}
+  for(const t of ['body','plan','build','gym','prog']){$('#tab'+t[0].toUpperCase()+t.slice(1)).hidden=S.tab!==t;$('#tb'+t[0].toUpperCase()+t.slice(1)).classList.toggle('on',S.tab===t);}
   $('#viewSeg').hidden=S.tab!=='body';
-  if(S.tab==='body')renderBody();else if(S.tab==='gym')renderGym();else if(S.tab==='build')renderBuildTab();else renderPlan();
+  if(S.tab==='body')renderBody();else if(S.tab==='prog')renderProg();else if(S.tab==='gym')renderGym();else if(S.tab==='build')renderBuildTab();else renderPlan();
   wake(S.tab==='gym');
 }
 
@@ -2719,8 +2759,8 @@ function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 let DB_STATE='loading',PLANS_COL=null,PROFILE_REF=null;
 let SAVED=lget('ra-saved',[]);
 const LP=lget('ra-profile',{});let LOG=LP.log||{};let NEXT=LP.nextDay||0;
-let STR=LP.str||{ex:{},lift:{}};let HIST=LP.hist||[];let REV=+LP.rev||0;
-const profData=()=>JSON.parse(JSON.stringify({log:LOG,nextDay:NEXT,str:STR,hist:HIST,rev:REV}));
+let STR=LP.str||{ex:{},lift:{}};let HIST=LP.hist||[];let REV=+LP.rev||0;let XT=Object.assign({body:[],myEx:[]},LP.xt||{});
+const profData=()=>JSON.parse(JSON.stringify({log:LOG,nextDay:NEXT,str:STR,hist:HIST,rev:REV,xt:XT}));
 const today=()=>new Date().toDateString();
 let CK=lget('ra-checks',null);if(!CK||CK.date!==today())CK={date:today(),keys:[]};
 const CHECKS=new Set(CK.keys);
@@ -2746,7 +2786,7 @@ function rerenderLight(){
     },()=>{clearTimeout(timer);DB_STATE='local';PLANS_COL=null;PROFILE_REF=null;rerenderLight();});
     PROFILE_REF.onSnapshot(sn=>{
       if(sn.exists&&(pwBusy||pwDirty||(sn.metadata&&sn.metadata.hasPendingWrites)||(+(sn.data()||{}).rev||0)<REV)){if(!pwBusy&&!pwDirty&&REV>(+(sn.data()||{}).rev||0))writeProfile(true);return;}
-      if(sn.exists){const d=sn.data();if(+d.rev>REV)REV=+d.rev;LOG=Object.assign({},d.log||{});if(typeof d.nextDay==='number')NEXT=d.nextDay;const sOld=JSON.stringify(STR);if(d.str)STR={ex:d.str.ex||{},lift:d.str.lift||{}};if(Array.isArray(d.hist))HIST=d.hist;lset('ra-profile',profData());if(JSON.stringify(STR)!==sOld&&A.done)rebuild();}
+      if(sn.exists){const d=sn.data();if(+d.rev>REV)REV=+d.rev;LOG=Object.assign({},d.log||{});if(typeof d.nextDay==='number')NEXT=d.nextDay;const sOld=JSON.stringify(STR);if(d.str)STR={ex:d.str.ex||{},lift:d.str.lift||{}};if(Array.isArray(d.hist))HIST=d.hist;if(d.xt){XT=Object.assign({body:[],myEx:[]},d.xt);applyMyEx();}lset('ra-profile',profData());if(JSON.stringify(STR)!==sOld&&A.done)rebuild();}
       rerenderLight();
     },()=>{});
   }catch(e){clearTimeout(timer);DB_STATE='local';rerenderLight();}
@@ -2959,7 +2999,7 @@ function reviewRows(di){
     const k=`${di}|${it.e.name}`;const subName=SUBS.map[k];const ex=subName?(EX[it.e.g].find(e=>e.name===subName)||it.e):it.e;
     const L=LOG[ex.name]||{};const lt=L.rat&&new Date(L.rat).toDateString()===today();
     const done=[...Array(it.sets).keys()].filter(i=>CHECKS.has(k+'|'+i)).length;
-    rows.push({n:ex.name,g:ex.g,eq:ex.eq,inj:ex.inj,it,done,sets:it.sets,w:L.w!=null?String(L.w):'',r:lt&&L.r?String(L.r):'',pw:L.pw,ph:!!(it.sw&&it.sw.ph&&ex===it.e),c:'',co:false});
+    rows.push({n:ex.name,g:ex.g,eq:ex.eq,inj:ex.inj,it,done,sets:it.sets,w:L.w!=null?String(L.w):'',r:lt&&L.r?String(L.r):'',pw:L.pw,ph:!!(it.sw&&it.sw.ph&&ex===it.e),c:'',co:false});trackRow(rows[rows.length-1],k);
   }));
   const any=rows.some(r=>r.done>0);
   rows.forEach(r=>r.use=any?r.done>0:true);
@@ -3045,12 +3085,12 @@ function submitReview(){
     lifts.push({n:LIFT_N[k],from:had?r5(had):null,to:r5(v),cls:!had||r5(v)===r5(had)?'eq':v>had?'up':'dn'});
   }
   const di=R.di,dname=GP.days_[di].name;
-  HIST.unshift({at:now,day:dname,rating,comment:(R.comment||'').slice(0,600),items:R.rows.filter(r=>r.use||(r.c&&r.c.trim())).map(r=>Object.assign({n:r.n,w:r.w===''?null:+r.w,r:r.r===''?null:+r.r,s:r.done},r.c&&r.c.trim()?{c:r.c.trim().slice(0,300)}:{}))});
-  HIST=HIST.slice(0,40);
+  HIST.unshift({at:now,u:GP.unit,day:dname,rating,comment:(R.comment||'').slice(0,600),items:R.rows.filter(r=>r.use||(r.c&&r.c.trim())).map(r=>Object.assign({n:r.n,g:r.g,w:r.w===''?null:+r.w,r:r.r===''?null:+r.r,s:r.done},r.sl&&r.sl.length?{sets:r.sl.map(x=>[x.w,x.r])}:{},r.c&&r.c.trim()?{c:r.c.trim().slice(0,300)}:{}))});
+  HIST=HIST.slice(0,400);nativeHealth('workout',{start:SL.start||now-45*6e4,end:now,title:dname});
   const read=[readFeedback(R.comment,R.rows)].concat(R.rows.map(r=>r.c&&r.c.trim()?readRow(r.c,r,true):'')).filter(Boolean).join(' ');
   // close out the session
   const n=GP.days_.length;
-  for(const k of [...CHECKS])if(k.startsWith(di+'|'))CHECKS.delete(k);saveChecks();
+  for(const k of [...CHECKS])if(k.startsWith(di+'|'))CHECKS.delete(k);saveChecks();for(const k in SL.map)if(k.startsWith(di+'|'))delete SL.map[k];SL.start=null;saveSL();
   Object.keys(SUBS.map).forEach(k=>{if(k.startsWith(di+'|'))delete SUBS.map[k];});saveSubs();S.galt=null;
   NEXT=(di+1)%n;S.gymDay=NEXT;S.gymOpen=null;startRest(0);
   rebuild();writeProfile();
@@ -3097,8 +3137,9 @@ function renderGym(){
         <div class="g-w r"><input data-rname="${esc(ex.name)}" type="number" inputmode="numeric" placeholder="${isTimed(ex.name)?topSec(ex.name):it.pyr&&!isSub?((L=>(L[[...Array(it.sets).keys()].find(i=>!CHECKS.has(k+'|'+i))??0]||'').replace(/\D.*$/,'')||topReps(it))(repsList(it.pyr))):tg&&tg.r?tg.r:topReps(it)}" value="${lastToday&&last.r?esc(last.r):''}" aria-label="${isTimed(ex.name)?'Seconds':'Reps'} for ${esc(ex.name)}"><span>${isTimed(ex.name)?'sec':'reps'}</span></div>
         <div class="sets">${[...Array(it.sets).keys()].map(i=>{const pr=it.pyr&&!isTimed(ex.name)?repsList(it.pyr)[i]:'';return `<button class="set ${pr?'pr':''} ${CHECKS.has(k+'|'+i)?'done':''}" data-set="${esc(k)}|${i}" data-rest="${isLastInBlock?it.rest:0}" aria-label="Set ${i+1}${pr?', '+pr+' reps':''}">${i+1}${pr?`<small>×${pr}</small>`:''}</button>`;}).join('')}</div>
       </div>
-      <div class="g-est" data-est="${slug(ex.name)}">${estHTML(ex,last?last.w:'',lastToday&&last.r?last.r:'')}</div>
+      ${slChips(k,ex.name,u)}<div class="g-est" data-est="${slug(ex.name)}">${estHTML(ex,last?last.w:'',lastToday&&last.r?last.r:'')}</div>
       <div class="g-meta"><span>${isLastInBlock?'Rest '+fmtRest(it.rest):'Go straight to the next exercise'}</span>${isTimed(ex.name)?(last&&last.r?`<span>· last time ${last.w?esc(last.w)+' '+u+', ':''}${esc(last.r)} s</span>`:''):last&&last.w!=null?`<span>· last time ${esc(last.w)} ${u}${last.r?' × '+esc(last.r):''}</span>`:''}${tg?`<span>· target ~${tg.w} ${u}${tg.r?' × '+tg.r:''}</span>`:(!last&&ph?`<span>· start ~${ph} ${u}</span>`:'')}${tg&&tg.flag==='pain'?'<span class="tag warn">Pain last time · hold weight</span>':''}${tg&&tg.r?'<span class="tag warn">Weight capped · more reps</span>':''}${flags.map(x=>`<span class="tag ${x.k==='s'?'spot':x.k==='t'?'':'plan'}">${x.t.replace(/^Don't let your (.+) take over$/,"Watch the $1")}</span>`).join('')}</div>
+      ${tkWarmBtn(k,ex)?`<div class="tk-gx">${tkWarmBtn(k,ex)}</div>${tkWarmPanel(k,ex,ph)}`:''}
       <button class="g-alt-btn ${altOpen?'on':''}" data-galt="${esc(k)}" aria-expanded="${altOpen}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M3.6 12.4l8.8-8.8"/></svg>${altOpen?'Close':EQ_TAKEN[ex.eq]}</button>
       ${altPanel}
       ${open?`<div class="g-detail">${moveHTML(ex.name)}${musFig(ex)}<span>${ex.cue}</span>${isSub?'':it.notes.map(x=>`<span><b style="color:var(--ink)">${x.t}.</b> ${x.d}</span>`).join('')}</div>`:''}
@@ -3119,8 +3160,9 @@ function renderGym(){
     <div class="gym-cards">${blocks}
     ${d.cardio?`<div class="g-cardio"><button class="set ${CHECKS.has(cardioKey)?'done':''}" data-set="${cardioKey}" data-rest="0" aria-label="Cardio done">✓</button><span>${d.cardio}</span></div>`:''}</div>
     <details class="g-primer" id="calcBox"${S.calcOpen?' open':''}><summary>1RM &amp; RIR calculator</summary>${calcHTML()}</details>
+    <details class="g-primer" id="plateBox"${S.plOpen?' open':''}><summary>Plate calculator</summary>${plateCalcHTML()}</details>
     <button class="btn" id="finishBtn">Finish workout</button>
-    <p class="hint" style="margin:0">Tap an exercise name for form cues and the muscles it works. Log the weight and reps of your best set to see your estimated 1RM and reps in reserve (RIR); finishing asks how it went and updates your targets.</p>
+    <p class="hint" style="margin:0">Tap an exercise name for form cues and the muscles it works. Enter the weight and reps, then tick the set: each set is logged on its own (tap a logged set to fix it). Finishing asks how it went and updates your targets; the Progress tab keeps the history.</p>
     ${HIST.length?`<details class="g-primer"><summary>Recent workouts · ${HIST.length}</summary><ul>${HIST.slice(0,6).map(h=>`<li><b style="color:var(--ink)">${new Date(h.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(h.day)}</b> · rated ${h.rating}/5${h.comment?` · “${esc(h.comment)}”`:''}</li>`).join('')}</ul></details>`:''}
     ${A.savedId?'':`<div class="panel" style="font-size:14px">This plan isn't saved yet. <button class="chip sm" data-tab="plan" style="margin-left:6px">Save it</button></div>`}
   </div>`;
@@ -3128,13 +3170,14 @@ function renderGym(){
 let restIv=null;
 function startRest(sec){
   clearInterval(restIv);const bar=$('#restBar');
+  nativeRest(sec);
   if(!sec){bar.hidden=true;return;}
   const end=Date.now()+sec*1000;bar.hidden=false;bar.classList.remove('go');
   const tick=()=>{
     const left=Math.max(0,end-Date.now());const s=Math.ceil(left/1000);
     $('#restT').textContent=left?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Go';
     $('#restI').style.width=(left/(sec*1000)*100)+'%';
-    if(!left){clearInterval(restIv);bar.classList.add('go');try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}setTimeout(()=>{if(bar.classList.contains('go'))bar.hidden=true;},4000);}
+    if(!left){clearInterval(restIv);bar.classList.add('go');nativeBuzz();try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}setTimeout(()=>{if(bar.classList.contains('go'))bar.hidden=true;},4000);}
   };
   tick();restIv=setInterval(tick,250);
 }
@@ -3647,6 +3690,368 @@ function bLoadWarn(days,di,isDay){
   return L.length?`<div class="bwarn" role="status">${L.map(x=>`<p>${x}</p>`).join('')}</div>`:'';
 }
 
+// ===================== Goliath tracking =====================
+// Per-set logs, the Progress tab (charts, records, calendar, streaks, milestones, history, export),
+// the body log, your own exercises, exercise search, warm-up sets and the plate calculator.
+
+// ---------- units ----------
+const tkUnit=()=>GP?GP.unit:(A.units==='met'?'kg':'lb');
+const tkLen=()=>A.units==='met'?'cm':'in';
+const tkR=(v,d=1)=>{const m=10**d;return Math.round(v*m)/m;};
+const tkDate=(t,o)=>new Date(t).toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+const tkDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();};
+const tkWeek=t=>{const d=new Date(tkDay(t));const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d.getTime();};// Monday
+// a weight logged in another unit, shown in today's
+const tkConv=(w,from)=>{const u=tkUnit();if(w==null||!from||from===u)return w;return from==='kg'?w/0.453592:w*0.453592;};
+
+// ---------- per-set logs (today's workout) ----------
+let SL=lget('ra-setlog',null);if(!SL||SL.date!==today())SL={date:today(),map:{},start:null};
+const saveSL=()=>lset('ra-setlog',{date:today(),map:SL.map,start:SL.start});
+function slName(key){return SUBS.map[key]||key.slice(key.indexOf('|')+1);}
+function slInputs(name){return [document.querySelector(`input[data-wname="${CSS.escape(name)}"]`),document.querySelector(`input[data-rname="${CSS.escape(name)}"]`)];}
+const slNum=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)&&n>0?n:null;};
+// tick a set: record the weight and reps in the boxes (or what they suggest), and spot a new best
+function trackSet(ck,on){
+  const p=ck.split('|');if(p.length<3)return;const i=+p[p.length-1];const key=p.slice(0,-1).join('|');const name=slName(key);
+  const L=SL.map[key]||(SL.map[key]=[]);
+  if(!on){L[i]=null;while(L.length&&!L[L.length-1])L.pop();if(!L.length)delete SL.map[key];saveSL();return;}
+  const [wi,ri]=slInputs(name);
+  const w=slNum(wi&&(wi.value||wi.placeholder));const r=slNum(ri&&(ri.value||ri.placeholder));
+  if(!SL.start)SL.start=Date.now();
+  const s={w,r,n:name};
+  if(!isTimed(name)&&w&&r){const e=est1RM(w,r),b=tkBest(name);if(b&&(e>b.e1*1.001||w>b.w)&&HIST.length){s.pr=e>b.e1*1.001?'e1':'w';}}
+  L[i]=s;saveSL();
+  if(s.pr)toast(s.pr==='e1'?`New best for ${name}: ${w}×${r} (est. 1RM ${Math.round(est1RM(w,r))} ${tkUnit()})`:`Heaviest ${name} yet: ${w} ${tkUnit()}`);
+}
+function slChips(key,name,u){
+  const L=SL.map[key];if(!L||!L.some(Boolean))return '';
+  const t=isTimed(name);
+  return `<div class="sl-row" aria-label="Logged sets">${L.map((s,i)=>s?`<button class="sl ${s.pr?'pr':''}" data-slre="${esc(key)}|${i}" title="Tap to reopen this set">${i+1} · ${s.w!=null?s.w+(t?' '+u+', ':'×'):''}${s.r!=null?s.r+(t?' s':''):'–'}${s.pr?' <b>PR</b>':''}</button>`:'').join('')}</div>`;
+}
+// reopen a logged set: put its numbers back in the boxes and untick it
+function slReopen(v){
+  const p=v.split('|');const i=+p.pop();const key=p.join('|');const L=SL.map[key];if(!L||!L[i])return;const s=L[i];
+  CHECKS.delete(key+'|'+i);saveChecks();trackSet(key+'|'+i,false);renderGym();
+  const [wi,ri]=slInputs(s.n);if(wi&&s.w!=null)wi.value=s.w;if(ri&&s.r!=null){ri.value=s.r;ri.focus();}
+  toast(`Set ${i+1} reopened. Fix the numbers and tick it again.`);
+}
+// the finish screen starts from your best logged set
+function trackRow(row,key){
+  const L=(SL.map[key]||[]).filter(Boolean);if(!L.length)return;
+  row.sl=L.map(s=>({w:s.w,r:s.r}));
+  if(isTimed(row.n))return;
+  let best=null,be=0;L.forEach(s=>{const e=s.w&&s.r?est1RM(s.w,s.r):0;if(e>be){be=e;best=s;}});
+  if(best){row.w=String(best.w);row.r=String(best.r);}
+}
+
+// ---------- history helpers ----------
+function tkItems(){ // every logged exercise, oldest first: {n,g,at,w,r,e1,sets,u}
+  const out=[];
+  for(let k=HIST.length-1;k>=0;k--){const h=HIST[k];(h.items||[]).forEach(it=>{
+    const sets=(it.sets||[]).map(([w,r])=>({w:tkConv(w,h.u),r}));
+    if(!sets.length&&(it.w!=null||it.r!=null))sets.push({w:tkConv(it.w,h.u),r:it.r});
+    let e1=0,w=0,br=0;sets.forEach(s=>{const e=s.w&&s.r?est1RM(s.w,s.r):0;if(e>e1){e1=e;br=s.r;}if((s.w||0)>w)w=s.w;});
+    const ex=findAny(it.n);
+    out.push({n:it.n,g:it.g||(ex&&ex.g)||'',at:h.at,w,e1,r:br,sets,s:it.s||sets.length,t:isTimed(it.n)});
+  });}
+  return out;
+}
+function tkBest(name){let b=null;tkItems().forEach(x=>{if(x.n!==name||x.t)return;if(!b)b={e1:0,w:0};if(x.e1>b.e1)b.e1=x.e1;if(x.w>b.w)b.w=x.w;});return b;}
+function tkRecords(){
+  const m={};tkItems().forEach(x=>{if(x.t||!(x.w>0))return;const r=m[x.n]||(m[x.n]={n:x.n,g:x.g,n_:0,e1:0,e1At:0,e1W:0,e1R:0,w:0,wAt:0,wR:0,last:0});
+    r.n_++;r.last=Math.max(r.last,x.at);if(x.e1>r.e1){r.e1=x.e1;r.e1At=x.at;const s=x.sets.find(s=>s.w&&s.r&&Math.abs(est1RM(s.w,s.r)-x.e1)<.01)||{};r.e1W=s.w;r.e1R=s.r;}
+    if(x.w>r.w){r.w=x.w;r.wAt=x.at;r.wR=(x.sets.filter(s=>s.w===x.w).sort((a,b)=>(b.r||0)-(a.r||0))[0]||{}).r;}});
+  return Object.values(m);
+}
+function tkStreak(){ // weeks in a row with at least one workout, counting back from this week (or last, if this week is still empty)
+  const wk=new Set(HIST.map(h=>tkWeek(h.at)));const W=7*864e5;let w=tkWeek(Date.now());if(!wk.has(w))w-=W;let n=0;
+  while(wk.has(w)){n++;w=tkWeek(w-W+36e5*12);}return n;
+}
+function tkBestStreak(){const ws=[...new Set(HIST.map(h=>tkWeek(h.at)))].sort((a,b)=>a-b);let best=0,run=0,prev=null;ws.forEach(w=>{run=prev!=null&&Math.round((w-prev)/(7*864e5))===1?run+1:1;best=Math.max(best,run);prev=w;});return best;}
+
+// ---------- milestones ----------
+function tkMilestones(){
+  const n=HIST.length,u=tkUnit(),R=tkRecords(),best=nm=>{const r=R.find(x=>x.n===nm);return r?r.w:0;};
+  const bigs=u==='lb'?[135,225,315,405]:[60,100,140,180];
+  const L=[
+    ['First workout logged',n>=1],['10 workouts',n>=10],['25 workouts',n>=25],['50 workouts',n>=50],['100 workouts',n>=100],
+    ['4-week streak',tkBestStreak()>=4],['12-week streak',tkBestStreak()>=12],
+    ['First personal record',tkItems().some((x,i,a)=>!x.t&&x.e1>0&&a.slice(0,i).some(y=>y.n===x.n&&y.e1>0&&x.e1>y.e1*1.001))],
+  ];
+  [['Barbell Bench Press','Bench'],['Back Squat','Squat'],['Conventional Deadlift','Deadlift']].forEach(([nm,lab])=>bigs.slice(0,3).forEach(v=>L.push([`${lab} ${v} ${u}`,best(nm)>=v])));
+  if(XT.body.length>=2)L.push(['Body log started',true]);
+  return L;
+}
+
+// ---------- tiny charts ----------
+function tkLine(pts,o={}){
+  if(pts.length<2)return `<div class="tk-nochart">${pts.length?'One entry so far. The chart starts with the second.':'Nothing logged yet.'}</div>`;
+  const W=320,H=o.h||130,pl=34,pr=8,pt=10,pb=20;const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+1;let y0=Math.min(...ys),y1=Math.max(...ys);const pad=(y1-y0)*.15||Math.max(1,y1*.05);y0-=pad;y1+=pad;
+  const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=y=>pt+(1-(y-y0)/(y1-y0))*(H-pt-pb);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');
+  const fmt=v=>Math.abs(v)>=100?Math.round(v):tkR(v,1);
+  return `<svg class="tk-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Chart')}">
+    <line x1="${pl}" x2="${W-pr}" y1="${Y(y1-pad)}" y2="${Y(y1-pad)}" class="g"/><line x1="${pl}" x2="${W-pr}" y1="${Y(y0+pad)}" y2="${Y(y0+pad)}" class="g"/>
+    <text x="${pl-5}" y="${Y(y1-pad)+4}" text-anchor="end">${fmt(y1-pad)}</text><text x="${pl-5}" y="${Y(y0+pad)+4}" text-anchor="end">${fmt(y0+pad)}</text>
+    <text x="${pl}" y="${H-5}">${tkDate(x0)}</text><text x="${W-pr}" y="${H-5}" text-anchor="end">${tkDate(x1)}</text>
+    <path d="${d}" class="l"/>${pts.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${pts.length>40?1.6:2.6}"/>`).join('')}</svg>`;
+}
+function tkBars(vals,labels,o={}){
+  const W=320,H=o.h||120,pb=18,pt=12,mx=Math.max(1,...vals),bw=(W-8)/vals.length;
+  return `<svg class="tk-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Chart')}">${vals.map((v,i)=>{const h=(H-pb-pt)*v/mx,x=4+i*bw;return `<rect x="${(x+bw*.18).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${Math.max(h,v?2:0).toFixed(1)}" rx="3" class="${i===vals.length-1?'cur':''}"/>${v?`<text x="${(x+bw/2).toFixed(1)}" y="${(H-pb-h-3).toFixed(1)}" text-anchor="middle">${v}</text>`:''}<text x="${(x+bw/2).toFixed(1)}" y="${H-5}" text-anchor="middle">${labels[i]}</text>`;}).join('')}</svg>`;
+}
+
+// ---------- Progress tab ----------
+function renderProg(){
+  const el=$('#tabProg');const u=tkUnit();const P=S.pg||(S.pg={sec:'over',ex:null,mo:0,bm:'w'});
+  const items=tkItems();const R=tkRecords().sort((a,b)=>b.n_-a.n_||b.last-a.last);
+  const now=Date.now(),thisW=tkWeek(now);
+  const wkCount=HIST.filter(h=>tkWeek(h.at)===thisW).length;const target=+A.days||0;
+  const seg=[['over','Overview'],['lifts','Lifts'],['body','Body'],['hist','History']];
+  let body='';
+  if(P.sec==='over'){
+    const weeks=[...Array(8).keys()].map(i=>thisW-(7-i)*7*864e5);
+    const sets=weeks.map(w=>HIST.filter(h=>tkWeek(h.at)===w).reduce((t,h)=>t+(h.items||[]).reduce((s,it)=>s+(+it.s||0),0),0));
+    const wl=weeks.map(w=>tkDate(w,{month:'numeric',day:'numeric'}));
+    const mus={};items.filter(x=>tkWeek(x.at)===thisW).forEach(x=>{if(x.g)mus[x.g]=(mus[x.g]||0)+(+x.s||0);});
+    const ms=Object.entries(mus).sort((a,b)=>b[1]-a[1]);const mm=Math.max(1,...ms.map(m=>m[1]));
+    const M=tkMilestones();const got=M.filter(m=>m[1]);
+    body=`<div class="tk-stats">
+      <div><b>${wkCount}${target?`<small>/${target}</small>`:''}</b><span>workouts this week</span></div>
+      <div><b>${tkStreak()}</b><span>week streak${tkBestStreak()>tkStreak()?` · best ${tkBestStreak()}`:''}</span></div>
+      <div><b>${HIST.length}</b><span>workouts logged</span></div>
+      <div><b>${R.length}</b><span>exercises with records</span></div></div>
+    ${tkCal(P.mo)}
+    <div class="panel tk-card"><div class="tk-h"><b>Sets per week</b><small>last 8 weeks</small></div>${tkBars(sets,wl,{label:'Sets per week'})}</div>
+    <div class="panel tk-card"><div class="tk-h"><b>Sets by muscle this week</b><small>working sets you logged</small></div>${ms.length?`<div class="tk-mus">${ms.map(([g,v])=>`<div><span>${GROUPS[g]?GROUPS[g].n:g}</span><i><em style="width:${v/mm*100}%"></em></i><b>${v}</b></div>`).join('')}</div>`:'<div class="tk-nochart">Nothing logged this week yet.</div>'}</div>
+    <div class="panel tk-card"><div class="tk-h"><b>Milestones</b><small>${got.length} of ${M.length}</small></div><div class="tk-badges">${M.map(([t,ok])=>`<span class="${ok?'on':''}">${ok?'★ ':''}${esc(t)}</span>`).join('')}</div></div>`;
+  }else if(P.sec==='lifts'){
+    const names=R.map(r=>r.n);if(!P.ex||!names.includes(P.ex))P.ex=names[0]||null;
+    if(!P.ex)body=`<div class="panel tk-nochart">Finish a workout with weights logged and your lifts show up here.</div>`;
+    else{
+      const xs=items.filter(x=>x.n===P.ex&&x.e1>0);const r=R.find(x=>x.n===P.ex);
+      body=`<label class="tk-sel"><span>Exercise</span><select id="pgEx">${R.map(x=>`<option value="${esc(x.n)}" ${x.n===P.ex?'selected':''}>${esc(x.n)} (${x.n_})</option>`).join('')}</select></label>
+      <div class="tk-stats three"><div><b>${Math.round(r.e1)}<small> ${u}</small></b><span>best est. 1RM · ${tkDate(r.e1At)}</span></div><div><b>${tkR(r.w)}<small> ${u}</small></b><span>heaviest${r.wR?' × '+r.wR:''} · ${tkDate(r.wAt)}</span></div><div><b>${r.n_}</b><span>sessions</span></div></div>
+      <div class="panel tk-card"><div class="tk-h"><b>Estimated 1RM</b><small>best set each session</small></div>${tkLine(xs.map(x=>({x:x.at,y:x.e1})),{label:'Estimated 1RM over time'})}</div>
+      <div class="panel tk-card"><div class="tk-h"><b>Top weight</b><small>${u}</small></div>${tkLine(xs.map(x=>({x:x.at,y:x.w})),{label:'Top weight over time'})}</div>
+      <div class="panel tk-card"><div class="tk-h"><b>Sessions</b></div><ul class="tk-list">${xs.slice().reverse().slice(0,12).map(x=>`<li><span>${tkDate(x.at)}</span><span>${x.sets.map(s=>`${tkR(s.w)}×${s.r??'–'}`).join(', ')}</span></li>`).join('')}</ul></div>`;
+    }
+    body+=`<div class="panel tk-card"><div class="tk-h"><b>Personal records</b><small>tap one to chart it</small></div>${R.length?`<div class="tk-prs">${R.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<button data-pgex="${esc(x.n)}" class="${x.n===P.ex?'on':''}"><b>${esc(x.n)}</b><span>${tkR(x.w)} ${u}${x.wR?' × '+x.wR:''} · est. 1RM ${Math.round(x.e1)}</span></button>`).join('')}</div>`:'<div class="tk-nochart">No records yet.</div>'}</div>`;
+  }else if(P.sec==='body'){body=tkBodyHTML();}
+  else{
+    body=HIST.length?`<div class="tk-hist">${HIST.map((h,i)=>`<details class="panel" ${S.hdel===h.at?'open':''}><summary><b>${tkDate(h.at,{weekday:'short',month:'short',day:'numeric'})} · ${esc(h.day)}</b><span>${(h.items||[]).length} exercise${(h.items||[]).length===1?'':'s'}${h.rating?' · rated '+h.rating+'/5':''}</span></summary>
+      <ul class="tk-list">${(h.items||[]).map(it=>`<li><span>${esc(it.n)}</span><span>${it.sets&&it.sets.length?it.sets.map(([w,r])=>`${w!=null?w+(isTimed(it.n)?' '+(h.u||u)+', ':'×'):''}${r??'–'}${isTimed(it.n)?' s':''}`).join(', '):`${it.w!=null?it.w+' '+(h.u||u):''}${it.r!=null?' × '+it.r:''}${it.s?' · '+it.s+' sets':''}`}</span></li>`).join('')}</ul>
+      ${h.comment?`<p class="tk-c">“${esc(h.comment)}”</p>`:''}
+      <button class="chip sm" data-hdel="${h.at}">${S.hdel===h.at?'Tap again to delete':'Delete this workout'}</button></details>`).join('')}</div>`:`<div class="panel tk-nochart">Your finished workouts appear here.</div>`;
+    body+=`<div class="panel tk-card"><div class="tk-h"><b>Export</b><small>spreadsheet files (CSV)</small></div><div class="row tk-exp"><button class="chip" data-tkexp="w">Workouts</button><button class="chip" data-tkexp="b">Body log</button></div></div>`;
+  }
+  el.innerHTML=`<div class="gym tk">
+    <div class="intro" style="padding:0;gap:6px"><div class="eyebrow">Progress</div><h1 class="display" style="font-size:44px">Your training</h1></div>
+    <div class="seg tk-seg" role="tablist">${seg.map(([k,l])=>`<button role="tab" data-pgsec="${k}" class="${P.sec===k?'on':''}" aria-selected="${P.sec===k}">${l}</button>`).join('')}</div>
+    ${body}</div>`;
+}
+function tkCal(off){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);const y=d.getFullYear(),m=d.getMonth();
+  const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  const on={};HIST.forEach(h=>{const x=new Date(h.at);if(x.getFullYear()===y&&x.getMonth()===m)on[x.getDate()]=(on[x.getDate()]||0)+1;});
+  const td=new Date();const isT=i=>td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===i;
+  const cells=[...Array(first).fill(''),...Array.from({length:days},(_,i)=>i+1)];
+  return `<div class="panel tk-card"><div class="tk-h"><button class="chip sm" data-pgmo="-1" aria-label="Previous month">‹</button><b>${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})} · ${Object.keys(on).length} day${Object.keys(on).length===1?'':'s'}</b><button class="chip sm" data-pgmo="1" ${off>=0?'disabled':''} aria-label="Next month">›</button></div>
+    <div class="tk-cal">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${cells.map(c=>c?`<span class="${on[c]?'on':''} ${isT(c)?'td':''}">${c}</span>`:'<span></span>').join('')}</div></div>`;
+}
+
+// ---------- body log ----------
+const TK_BM=[['w','Weight'],['waist','Waist'],['bf','Body fat'],['chest','Chest'],['arm','Arms'],['thigh','Thighs'],['hips','Hips'],['neck','Neck']];
+const tkBU=k=>k==='w'?tkUnit():k==='bf'?'%':tkLen();
+function tkBodyHTML(){
+  const P=S.pg,B=XT.body.slice().sort((a,b)=>a.at-b.at);const has=k=>B.some(e=>e[k]!=null);
+  const ms=TK_BM.filter(([k])=>k==='w'||has(k));if(!ms.some(([k])=>k===P.bm))P.bm='w';
+  const pts=B.filter(e=>e[P.bm]!=null).map(e=>({x:e.at,y:e[P.bm]}));
+  const last=B[B.length-1],first=B.find(e=>e[P.bm]!=null);
+  const ch=last&&first&&last[P.bm]!=null&&first!==last?tkR(last[P.bm]-first[P.bm]):null;
+  const more=S.bmMore;
+  return `<div class="panel tk-card"><div class="tk-h"><b>Log today</b><small>${tkDate(Date.now(),{weekday:'short',month:'short',day:'numeric'})}</small></div>
+    <div class="tk-form">${TK_BM.filter(([k])=>more||k==='w'||k==='waist').map(([k,l])=>`<label><span>${l} (${tkBU(k)})</span><input id="bm-${k}" type="number" inputmode="decimal" step="0.1" placeholder="${last&&last[k]!=null?last[k]:''}"></label>`).join('')}</div>
+    <div class="tk-actions"><button class="btn" data-bmsave="1">Save</button><button class="chip sm" data-bmmore="1">${more?'Fewer measurements':'More measurements'}</button></div>
+    ${window.GOLIATH_NATIVE==='ios'?'<p class="tk-c">Weight and body fat are also saved to Apple Health if you allow it.</p>':''}</div>
+    <div class="panel tk-card"><div class="tk-h"><b>${(TK_BM.find(x=>x[0]===P.bm)||[])[1]}</b><small>${ch!=null?(ch>0?'+':'')+ch+' '+tkBU(P.bm)+' since '+tkDate(first.at):''}</small></div>
+      ${ms.length>1?`<div class="scroller">${ms.map(([k,l])=>`<button class="chip sm ${k===P.bm?'on':''}" data-bmk="${k}">${l}</button>`).join('')}</div>`:''}
+      ${tkLine(pts,{label:'Body measurement over time'})}</div>
+    ${B.length?`<div class="panel tk-card"><div class="tk-h"><b>Entries</b><small>${B.length}</small></div><ul class="tk-list">${B.slice().reverse().slice(0,30).map(e=>`<li><span>${tkDate(e.at)}</span><span>${TK_BM.filter(([k])=>e[k]!=null).map(([k,l])=>`${k==='w'?'':l.toLowerCase()+' '}${e[k]}${k==='bf'?'%':k==='w'?' '+tkBU(k):''}`).join(' · ')}</span><button class="chip sm" data-bmdel="${e.at}" aria-label="Delete entry">${S.bmdel===e.at?'Delete?':'×'}</button></li>`).join('')}</ul></div>`:''}`;
+}
+function tkBodySave(){
+  const e={at:Date.now(),u:tkUnit(),l:tkLen()};let any=false;
+  TK_BM.forEach(([k])=>{const i=$('#bm-'+k);const v=i&&slNum(i.value);if(v!=null&&v<2000){e[k]=v;any=true;}});
+  if(!any){toast('Enter at least one number');return;}
+  const td=XT.body.findIndex(x=>new Date(x.at).toDateString()===today());
+  if(td>=0)XT.body[td]=Object.assign(XT.body[td],e);else XT.body.push(e);
+  XT.body=XT.body.slice(-1500);writeProfile();renderProg();toast(td>=0?'Updated today\'s entry':'Saved');
+  nativeHealth('body',e);
+}
+
+// ---------- export ----------
+const tkCsv=rows=>rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n');
+function tkExport(kind){
+  let rows,name;const u=tkUnit();
+  if(kind==='w'){rows=[['Date','Workout','Exercise','Set','Weight','Unit','Reps or seconds','Sets done','Rating','Note']];
+    HIST.slice().reverse().forEach(h=>(h.items||[]).forEach(it=>{const d=new Date(h.at).toISOString().slice(0,10);
+      if(it.sets&&it.sets.length)it.sets.forEach(([w,r],i)=>rows.push([d,h.day,it.n,i+1,w,h.u||u,r,it.s,h.rating,i?'':it.c]));
+      else rows.push([d,h.day,it.n,'',it.w,h.u||u,it.r,it.s,h.rating,it.c]);}));name='goliath-workouts.csv';}
+  else{rows=[['Date',...TK_BM.map(([k,l])=>`${l} (${k==='w'?u:k==='bf'?'%':tkLen()})`)]];XT.body.slice().sort((a,b)=>a.at-b.at).forEach(e=>rows.push([new Date(e.at).toISOString().slice(0,10),...TK_BM.map(([k])=>e[k])]));name='goliath-body.csv';}
+  if(rows.length<2){toast('Nothing to export yet');return;}
+  saveFile(name,tkCsv(rows),'text/csv');
+}
+async function saveFile(name,text,mime){
+  const C=window.Capacitor,P=C&&C.Plugins;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
+    try{const r=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:r.uri,dialogTitle:'Save or send '+name});return;}catch(e){if(/cancel/i.test(String(e&&e.message)))return;}
+  }
+  try{const blob=new Blob([text],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast(name+' saved to your downloads');}
+  catch(e){try{await navigator.clipboard.writeText(text);toast('Copied as CSV. Paste it into a spreadsheet.');}catch(_){toast('Could not save the file here');}}
+}
+
+// ---------- your own exercises ----------
+function applyMyEx(){
+  for(const g in EX)EX[g]=EX[g].filter(e=>!e.mine);
+  (XT.myEx||[]).forEach(m=>{if(!EX[m.g]||findAny(m.name))return;
+    EX[m.g].push({name:m.name,eq:m.eq,lvl:m.lvl||1,c:!!m.c,s:false,inj:[],cue:m.cue||'Your own exercise.',g:m.g,i:EX[m.g].length,mine:true});
+    ISO_NEW.add(m.name);if(m.t)TIMED[m.name]='30–60';});
+}
+function myExUsed(name){return (A.builds||[]).some(b=>(b.phases||[]).some(p=>(p.days||[]).some(d=>(d.items||[]).some(x=>x.n===name))));}
+function mkFormHTML(where){
+  const f=S.mk||{};const g=f.g||(where==='pick'?(S.bPickG||'biceps'):S.sel)||'chest';
+  return `<div class="panel tk-mk"><div class="tk-h"><b>Create your own exercise</b><button class="chip sm" data-mk="0">Cancel</button></div>
+    <label><span>Name</span><input id="mkName" maxlength="60" value="${esc(f.name||S.q||S.bq||'')}" placeholder="e.g. Landmine Press"></label>
+    <div class="tk-form"><label><span>Main muscle</span><select id="mkG">${Object.keys(GROUPS).map(k=>`<option value="${k}" ${k===g?'selected':''}>${GROUPS[k].n}</option>`).join('')}</select></label>
+    <label><span>Equipment</span><select id="mkEq">${Object.entries(EQ).map(([k,v])=>`<option value="${k}" ${k===(f.eq||'mc')?'selected':''}>${v}</option>`).join('')}</select></label></div>
+    <div class="tk-actions"><label class="tk-ck"><input type="checkbox" id="mkC" ${f.c?'checked':''}> Works several muscles (compound)</label><label class="tk-ck"><input type="checkbox" id="mkT" ${f.t?'checked':''}> Done for time</label></div>
+    <label><span>How to do it (optional)</span><input id="mkCue" maxlength="160" value="${esc(f.cue||'')}" placeholder="A cue to remember"></label>
+    <button class="btn" data-mksave="${where}">Save exercise</button></div>`;
+}
+function mkSave(where){
+  const name=($('#mkName').value||'').trim().replace(/\s+/g,' ');
+  if(name.length<3){toast('Give it a name');return;}
+  if(findAny(name)){toast(name+' is already in the library');return;}
+  const m={name,g:$('#mkG').value,eq:$('#mkEq').value,c:$('#mkC').checked,t:$('#mkT').checked,cue:($('#mkCue').value||'').trim().slice(0,160),lvl:1};
+  XT.myEx=(XT.myEx||[]).concat(m);applyMyEx();writeProfile();S.mk=null;
+  if(where==='pick'){S.bq='';S.bPickG=m.g;bMut(d=>{const day=d[S.bDay];if(day)day.items.push({n:m.name,g:m.g,sets:3,reps:m.t?'30–60':'8–12',rest:m.c?120:75});});toast(name+' created and added');}
+  else{S.q='';S.sel=m.g;renderBody();toast(name+' added to '+GROUPS[m.g].n);}
+}
+function mkDelete(name){
+  if(myExUsed(name)){toast('Remove it from your builds first');return;}
+  XT.myEx=(XT.myEx||[]).filter(m=>m.name!==name);delete TIMED[name];applyMyEx();writeProfile();renderBody();toast(name+' deleted');
+}
+
+// ---------- search ----------
+const tkNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function exSearch(q){
+  const w=tkNorm(q).split(' ').filter(Boolean);if(!w.length)return [];const out=[];
+  for(const g in EX)EX[g].forEach(e=>{const hay=tkNorm(e.name+' '+EQ[e.eq]+' '+GROUPS[g].n+(e.c?' compound':' isolation')+(isUni(e.name)?' single leg one leg':'')+(e.mine?' mine custom':''));
+    if(w.every(x=>hay.includes(x)))out.push(e);});
+  const q0=tkNorm(q);return out.sort((a,b)=>(tkNorm(b.name).startsWith(q0)-tkNorm(a.name).startsWith(q0))||a.name.localeCompare(b.name)).slice(0,60);
+}
+
+// ---------- warm-up sets and plates ----------
+function tkBar(){const u=tkUnit();const b=A.bar&&A.bar[u];return b||(u==='lb'?45:20);}
+function tkPlates(total){
+  const u=tkUnit(),bar=tkBar(),P=u==='lb'?[45,35,25,10,5,2.5]:[25,20,15,10,5,2.5,1.25];
+  let side=(total-bar)/2;if(side<0)return null;const out=[];for(const p of P){while(side>=p-1e-6){out.push(p);side-=p;}}
+  return {out,left:tkR(side*2,2)};
+}
+const tkPlTxt=t=>{const p=tkPlates(t);if(!p)return 'less than the bar';if(!p.out.length)return 'empty bar';const c={};p.out.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[0]-a[0]).map(([v,n])=>n>1?`${n}×${v}`:v).join(' + ')+' a side'+(p.left?` (+${p.left} over)`:'');};
+function tkWarm(ex,work){
+  const u=tkUnit(),inc=u==='lb'?5:2.5,rd=v=>Math.max(inc,Math.round(v/inc)*inc);const bb=ex.eq==='bb';
+  if(!(work>0))return null;let L;
+  if(bb){const bar=tkBar();L=[[bar,10]];[[.4,5],[.6,3],[.8,2]].forEach(([p,r])=>{const v=rd(work*p);if(v>L[L.length-1][0]&&v<work)L.push([v,r]);});}
+  else if(ex.c)L=[[rd(work*.5),8],[rd(work*.75),4]].filter(x=>x[0]<work);
+  else L=[[rd(work*.5),12]].filter(x=>x[0]<work);
+  return L;
+}
+function tkWarmHTML(ex,work){
+  const u=tkUnit(),L=tkWarm(ex,work),bb=ex.eq==='bb';
+  if(!L)return `<div class="tk-warm"><span>Enter your working weight to see warm-up sets${bb?' and plates':''}.</span></div>`;
+  return `<div class="tk-warm"><b>Warm-up before ${work} ${u}</b><ol>${L.map(([w,r])=>`<li><span>${w} ${u} × ${r}</span>${bb?`<small>${tkPlTxt(w)}</small>`:''}</li>`).join('')}<li class="wk"><span>Working: ${work} ${u}</span>${bb?`<small>${tkPlTxt(work)}</small>`:''}</li></ol>
+    ${bb?`<div class="tk-barpick"><small>Bar:</small>${(u==='lb'?[45,35,25,15]:[20,15,10,7]).map(v=>`<button class="chip sm ${tkBar()===v?'on':''}" data-tkbar="${v}">${v} ${u}</button>`).join('')}</div>`:''}</div>`;
+}
+function tkWarmBtn(key,ex){if(isTimed(ex.name)||ex.eq==='bw'||ex.eq==='bd')return '';return `<button class="chip sm tk-wbtn ${S.gwu===key?'on':''}" data-gwu="${esc(key)}" aria-expanded="${S.gwu===key}">${ex.eq==='bb'?'Warm-up & plates':'Warm-up'}</button>`;}
+function tkWarmPanel(key,ex,ph){
+  if(S.gwu!==key)return '';const [wi]=slInputs(ex.name);const w=slNum(wi?wi.value:'')||slNum(ph)||slNum((LOG[ex.name]||{}).w);
+  return `<div class="tk-wp" data-wpk="${esc(key)}">${tkWarmHTML(ex,w)}</div>`;
+}
+function plateCalcHTML(){
+  const u=tkUnit(),v=S.plw||'';const t=slNum(v);
+  return `<div class="calc"><div class="ins"><label>Total on the bar (${u})<input id="plW" type="number" inputmode="decimal" value="${esc(v)}" placeholder="${u==='lb'?225:100}"></label></div>
+  <div id="plOut" class="tk-plout">${t?`<b>${tkPlTxt(t)}</b><small>with a ${tkBar()} ${u} bar</small>`:'<small>Shows which plates go on each side.</small>'}</div>
+  <div class="tk-barpick"><small>Bar:</small>${(u==='lb'?[45,35,25,15]:[20,15,10,7]).map(x=>`<button class="chip sm ${tkBar()===x?'on':''}" data-tkbar="${x}">${x} ${u}</button>`).join('')}</div></div>`;
+}
+
+// ---------- iPhone-only extras (no-ops elsewhere) ----------
+const NAT=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?C.Plugins:null;};
+function nativeRest(sec){
+  const P=NAT();if(!P||!P.LocalNotifications)return;const LN=P.LocalNotifications;
+  LN.cancel({notifications:[{id:7101}]}).catch(()=>{});
+  if(!sec)return;
+  const go=()=>LN.schedule({notifications:[{id:7101,title:'Rest is over',body:'Time for your next set.',schedule:{at:new Date(Date.now()+sec*1000),allowWhileIdle:true}}]}).catch(()=>{});
+  LN.checkPermissions().then(p=>p.display==='granted'?go():p.display==='denied'?null:LN.requestPermissions().then(q=>q.display==='granted'&&go())).catch(()=>{});
+}
+function nativeBuzz(){const P=NAT();if(P&&P.Haptics)P.Haptics.notification({type:'SUCCESS'}).catch(()=>{});}
+async function nativeHealth(kind,d){
+  const P=NAT();if(!P||!P.GoliathHealth||XT.health===false)return;const H=P.GoliathHealth;
+  try{
+    const ok=await H.authorize();if(!ok||!ok.granted)return;
+    if(kind==='workout')await H.saveWorkout({start:new Date(d.start).toISOString(),end:new Date(d.end).toISOString(),title:d.title||'Strength workout'});
+    else{
+      if(d.w!=null)await H.saveQuantity({type:'bodyMass',value:d.u==='kg'?d.w:d.w*0.453592,unit:'kg',date:new Date(d.at).toISOString()});
+      if(d.bf!=null)await H.saveQuantity({type:'bodyFatPercentage',value:d.bf/100,unit:'%',date:new Date(d.at).toISOString()});
+      if(d.waist!=null)await H.saveQuantity({type:'waistCircumference',value:d.l==='cm'?d.waist:d.waist*2.54,unit:'cm',date:new Date(d.at).toISOString()});
+    }
+  }catch(e){}
+}
+
+// ---------- first-run tour ----------
+const TOUR=[
+  ['Body','Tap a muscle to see every exercise for it, with how-to figures. Search the whole library or add your own moves.'],
+  ['Program','Answer about 20 questions and Goliath builds a weekly plan around your goal, schedule and joints.'],
+  ['Build','Make your own workouts and programs. The coach suggests what to add and warns before you overload a muscle.'],
+  ['Gym','Your workout as a checklist. Log weight and reps for each set; the rest timer starts when you tick a set.'],
+  ['Progress','Charts of your lifts, personal records, streaks, a calendar, your body measurements and an export.'],
+];
+function tourHTML(){const i=S.tour|0,t=TOUR[i];return `<div class="tk-tour" role="dialog" aria-modal="true" aria-label="Welcome tour"><div class="tk-tcard"><div class="eyebrow">${i+1} of ${TOUR.length}</div><h2 class="display">${t[0]}</h2><p>${t[1]}</p><div class="tk-dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row" style="gap:8px;justify-content:space-between"><button class="chip" data-tour="skip">Skip</button><button class="btn" data-tour="next">${i===TOUR.length-1?'Start training':'Next'}</button></div></div></div>`;}
+function showTour(){let el=$('#tkTour');if(!el){el=document.createElement('div');el.id='tkTour';document.body.appendChild(el);}el.innerHTML=tourHTML();const b=el.querySelector('[data-tour="next"]');if(b)b.focus();}
+function maybeTour(){if(lget('gol-toured',false)||window.__noTour)return;S.tour=0;showTour();}
+
+// ---------- events ----------
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;const D=t.dataset;
+  if(D.tour){if(D.tour==='next'&&(S.tour|0)<TOUR.length-1){S.tour=(S.tour|0)+1;showTour();return;}lset('gol-toured',true);const el=$('#tkTour');if(el)el.remove();return;}
+  if(D.pgsec){S.pg.sec=D.pgsec;S.hdel=null;renderProg();return;}
+  if(D.pgmo){S.pg.mo=Math.min(0,S.pg.mo+(+D.pgmo));renderProg();return;}
+  if(D.pgex){S.pg.ex=D.pgex;S.pg.sec='lifts';renderProg();window.scrollTo(0,0);return;}
+  if(D.hdel){const at=+D.hdel;if(S.hdel!==at){S.hdel=at;renderProg();return;}HIST=HIST.filter(h=>h.at!==at);S.hdel=null;writeProfile();renderProg();toast('Workout deleted');return;}
+  if(D.tkexp){tkExport(D.tkexp);return;}
+  if(D.bmsave){tkBodySave();return;}
+  if(D.bmmore){S.bmMore=!S.bmMore;renderProg();return;}
+  if(D.bmk){S.pg.bm=D.bmk;renderProg();return;}
+  if(D.bmdel){const at=+D.bmdel;if(S.bmdel!==at){S.bmdel=at;renderProg();return;}XT.body=XT.body.filter(e=>e.at!==at);S.bmdel=null;writeProfile();renderProg();return;}
+  if(D.slre){slReopen(D.slre);return;}
+  if(D.gwu){S.gwu=S.gwu===D.gwu?null:D.gwu;renderGym();return;}
+  if(D.tkbar){A.bar=Object.assign({},A.bar||{},{[tkUnit()]:+D.tkbar});save();if(S.tab==='gym')renderGym();return;}
+  if(D.mk!=null){S.mk=D.mk==='0'?null:{g:D.mk==='pick'?S.bPickG:S.sel};if(S.tab==='build')bRender();else renderList();const n=$('#mkName');if(n&&S.mk)n.focus();return;}
+  if(D.mksave){mkSave(D.mksave);return;}
+  if(D.mkdel){if(S.mkdel!==D.mkdel){S.mkdel=D.mkdel;renderList();return;}S.mkdel=null;mkDelete(D.mkdel);return;}
+},true);
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='exSearch'){S.q=t.value;renderList();return;}
+  if(t.id==='bq'){S.bq=t.value;const pos=t.selectionStart;bRender();const n=$('#bq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}return;}
+  if(t.id==='plW'){S.plw=t.value;const tmp=document.createElement('div');tmp.innerHTML=plateCalcHTML();const o=$('#plOut');if(o)o.innerHTML=tmp.querySelector('#plOut').innerHTML;return;}
+  if(t.dataset&&t.dataset.wname&&S.gwu){const p=document.querySelector('.tk-wp');if(p){const key=p.dataset.wpk;const ex=findAny(t.dataset.wname);if(ex&&slName(key)===ex.name)p.innerHTML=tkWarmHTML(ex,slNum(t.value)||slNum(t.placeholder));}}
+  if(t.dataset&&(t.dataset.wname||t.dataset.mkname)){}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='pgEx'){S.pg.ex=t.value;renderProg();}});
+
+applyMyEx();
 function renderBuildTab(){
   const el=$('#tabBuild');const L=builds();const b=curBuild();
   if(!b){
@@ -3759,15 +4164,18 @@ function renderBuildTab(){
 function renderPicker(C){
   const g=S.bPickG||'biceps';
   const used=new Set((custDays()[S.bDay]||{items:[]}).items.map(x=>x.n));
-  const all=EX[g];const ok=all.filter(e=>fits(e,C));const hid=all.length-ok.length;
+  const bq=(S.bq||'').trim();const all=bq?exSearch(bq):EX[g];const ok=all.filter(e=>fits(e,C));const hid=all.length-ok.length;
   const list=S.bShowAll?all:ok;const b=curBuild();
   return `<div class="bpick">
     <div class="bpick-h"><b>Add to ${esc(b&&b.kind==='day'?b.name:(custDays()[S.bDay]||{}).name||'this day')}</b><button class="chip sm" data-bpick="0">Done</button></div>
     <p class="hint" style="text-align:left;margin:0">Tap a muscle on the diagram or pick one below.</p>
-    ${bodyPair({},16,g)}
-    <div class="scroller">${Object.keys(GROUPS).map(k=>`<button class="chip ${k===g?'on':''}" data-bpg="${k}">${GROUPS[k].n}</button>`).join('')}</div>
+    <div class="tk-search"><input id="bq" type="search" value="${esc(S.bq||'')}" placeholder="Search all exercises" aria-label="Search all exercises" autocomplete="off"></div>
+    ${bq?'':bodyPair({},16,g)}
+    ${bq?'':`<div class="scroller">${Object.keys(GROUPS).map(k=>`<button class="chip ${k===g?'on':''}" data-bpg="${k}">${GROUPS[k].n}</button>`).join('')}</div>`}
     <div class="list">${list.map(e=>{const has=used.has(e.name);const f=fits(e,C);return `<div class="pkr"><div class="pkr-row"><button class="pk${has?' has':''}" data-badd="${esc(e.name)}" data-badg="${e.g}"><span><b>${e.name}</b><small>${EQ[e.eq]} · ${LVL[e.lvl]}${e.c?' · compound':''}${f?'':' · <span style="color:var(--red)">'+(!C.equip.has(e.eq)?'not in your equipment':e.inj.some(k=>C.inj.has(k))?(e.inj.some(k=>C.inj.has(k)&&(k==='pg'||k==='pp'))?e.inj.filter(k=>C.inj.has(k)&&(k==='pg'||k==='pp')).map(k=>INJ_N[k])[0]:'loads your '+e.inj.filter(k=>C.inj.has(k)).map(k=>INJ_N[k]).join(', ')):'swapped out')+'</span>'}</small></span><i>${has?'Added ✓':'+ Add'}</i></button>${moveOf(e.name)?`<button class="pk-how" data-bhow="${esc(e.name)}" aria-expanded="${S.bHow===e.name}" aria-label="How to do ${esc(e.name)}">${S.bHow===e.name?'Hide':'How'}</button>`:''}</div>${S.bHow===e.name?`<div class="pkr-mv">${moveHTML(e.name)}</div>`:''}</div>`;}).join('')||'<div class="empty">Nothing fits your equipment and limits here.</div>'}</div>
+    ${bq&&!all.length?`<div class="empty">Nothing matches “${esc(bq)}”.</div>`:''}
     ${hid?`<button class="chip sm" data-bshowall="1">${S.bShowAll?'Hide':'Show'} ${hid} that don't fit your equipment or injuries</button>`:''}
+    ${S.mk?mkFormHTML('pick'):`<button class="chip tk-mkbtn" data-mk="pick">Can't find it? Create your own exercise</button>`}
   </div>`;
 }
 function bRender(){const y=scrollY;renderBuildTab();window.scrollTo(0,y);}
@@ -3862,7 +4270,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.bpatx){S.bPat=null;bRender();return;}
   if(t.dataset.bpatgo){const k=S.bPat,rv=!!S.bPatRev;bMutB(b=>{applyPattern(b,k,S.bPh,rv);if(b.deload&&(k==='wave'||k==='wpyr'))b.deload=0;S.bPh=0;S.bDay=0;S.bPat=null;});toast(PHP[k][0]+(rv?' (reversed)':'')+' pattern applied: '+curBuild().phases.length+' phases, '+totalWeeks(curBuild())+' weeks');return;}
   if(t.dataset.btpl){tplDefaults();const T=TPL.find(x=>x[0]===t.dataset.btpl);let mins=0;bMut(d=>{if(!d.length)d.push({id:uid('d'),name:T[1],items:[]});const day=d[S.bDay]||d[0];if(/^Day \d+$/.test(day.name)||!day.name||day.name==='Workout')day.name=T[1];const b=curBuild();if(b.kind==='day'&&/^Workout \d+$/.test(b.name))b.name=T[1];day.items=day.items.concat(tplItems(T,A.tplType,A.tplMins,day.items.map(x=>x.n)));mins=dayMins(daysToBlocks(day,x=>x));});toast(`${T[1]} · ${TTYPE.find(x=>x[0]===A.tplType)[1].toLowerCase()} · about ${mins} min. Adjust anything you like.`);return;}
-  if(t.dataset.bpick!=null){S.bPick=t.dataset.bpick==='1';if(S.bPick&&!S.bPickG)S.bPickG='biceps';bRender();return;}
+  if(t.dataset.bpick!=null){S.bq='';S.mk=null;S.bPick=t.dataset.bpick==='1';if(S.bPick&&!S.bPickG)S.bPickG='biceps';bRender();return;}
   if(t.dataset.bpg){S.bPickG=t.dataset.bpg;bRender();return;}
   if(t.dataset.bshowall){S.bShowAll=!S.bShowAll;bRender();return;}
   if(t.dataset.badd){const e=findEx(t.dataset.badg,t.dataset.badd);if(!e)return;bMut(d=>{const day=d[S.bDay];const j=day.items.findIndex(x=>x.n===e.name);if(j>=0)day.items.splice(j,1);else day.items.push(newItem(e));});return;}
@@ -3884,7 +4292,7 @@ document.addEventListener('click',ev=>{
   if(t.dataset.delyes){deletePlan(t.dataset.delyes);return;}
   if(t.dataset.gday){S.gymDay=+t.dataset.gday;S.gymOpen=null;S.galt=null;renderGym();return;}
   if(t.dataset.gopen){S.gymOpen=S.gymOpen===t.dataset.gopen?null:t.dataset.gopen;renderGym();return;}
-  if(t.dataset.set){const k=t.dataset.set;if(CHECKS.has(k)){CHECKS.delete(k);}else{CHECKS.add(k);startRest(+t.dataset.rest||0);}saveChecks();renderGym();return;}
+  if(t.dataset.set){const k=t.dataset.set;if(CHECKS.has(k)){CHECKS.delete(k);trackSet(k,false);}else{CHECKS.add(k);trackSet(k,true);startRest(+t.dataset.rest||0);}saveChecks();renderGym();return;}
   if(t.id==='restSkip'){startRest(0);return;}
   if(t.id==='backupBtn'){backup();return;}
   if(t.dataset.galt){S.galt=S.galt===t.dataset.galt?null:t.dataset.galt;renderGym();return;}
@@ -4016,7 +4424,7 @@ document.addEventListener('change',ev=>{
     writeProfile();
   }
 });
-document.addEventListener('toggle',ev=>{if(ev.target.id==='calcBox')S.calcOpen=ev.target.open;},true);
+document.addEventListener('toggle',ev=>{if(ev.target.id==='calcBox')S.calcOpen=ev.target.open;if(ev.target.id==='plateBox')S.plOpen=ev.target.open;},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='planName'){ev.preventDefault();savePlan(!A.savedId,ev.target.value);}});
 document.addEventListener('input',ev=>{
   const t=ev.target;
@@ -4042,6 +4450,7 @@ document.addEventListener('input',ev=>{
 builds();
 if(location.hash==='#gym')S.tab='gym';
 rebuild();render();
+if(!navigator.webdriver)setTimeout(maybeTour,500);
 if('serviceWorker' in navigator&&location.protocol!=='file:'&&!window.GOLIATH_NATIVE){
   const t0=Date.now(),had=!!navigator.serviceWorker.controller;let reloaded=false;
   // a new version took over right after opening: reload once so the new code runs now, not next launch

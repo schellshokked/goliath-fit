@@ -4,23 +4,24 @@
 (function(){
   const CFG = window.GOLIATH_SUPABASE || {};
   if (!CFG.url || !CFG.anonKey) return;               // accounts not switched on yet
-  const LOCAL_KEYS = [KEY, 'ra-saved', 'ra-profile', 'ra-checks', 'ra-subs'];
+  const LOCAL_KEYS = [KEY, 'ra-saved', 'ra-profile', 'ra-checks', 'ra-subs', 'ra-setlog'];
   const OWNER = 'gol-owner', DIRTY = 'gol-unsynced';
   const TABLE = 'goliath_data';
   let sb = null, user = null, syncState = 'idle', pending = null, lastPull = 0, offerMigrate = false;
 
   // ---------- local state helpers ----------
-  const snapshot = () => JSON.parse(JSON.stringify({A, SAVED, LOG, NEXT, STR, HIST, REV}));
-  const hasLocalData = () => !!(A.done || (A.builds && A.builds.length) || (A.custom && A.custom.days && A.custom.days.length) || SAVED.length || Object.keys(LOG).length || HIST.length);
+  const snapshot = () => JSON.parse(JSON.stringify({A, SAVED, LOG, NEXT, STR, HIST, REV, XT}));
+  const hasLocalData = () => !!(A.done || (A.builds && A.builds.length) || (A.custom && A.custom.days && A.custom.days.length) || SAVED.length || Object.keys(LOG).length || HIST.length || (XT.body && XT.body.length) || (XT.myEx && XT.myEx.length));
   function writeLocal(){ _save(); _lset('ra-saved', SAVED); _lset('ra-profile', profData()); }
   function clearLocal(){
     LOCAL_KEYS.concat(DIRTY).forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-    A = defaults(); SAVED = []; LOG = {}; NEXT = 0; STR = {ex:{}, lift:{}}; HIST = []; REV = 0;
+    A = defaults(); SAVED = []; LOG = {}; NEXT = 0; STR = {ex:{}, lift:{}}; HIST = []; REV = 0; XT = {body: [], myEx: []}; applyMyEx();
     CHECKS.clear(); SUBS = {date: today(), map: {}};
   }
   function hydrate(d){
     A = Object.assign(defaults(), d.A || {}); SAVED = Array.isArray(d.SAVED) ? d.SAVED : [];
     LOG = d.LOG || {}; NEXT = +d.NEXT || 0; STR = d.STR || {ex:{}, lift:{}}; HIST = Array.isArray(d.HIST) ? d.HIST : []; REV = +d.REV || 0;
+    XT = Object.assign({body: [], myEx: []}, d.XT || {}); applyMyEx();
     writeLocal(); resetView();
   }
   function resetView(){
